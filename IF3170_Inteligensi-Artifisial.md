@@ -14,7 +14,7 @@ cssclasses:
 	- [[Catatan/04-Acting-Rationally|Acting Rationally dan Rational Agent]]
 	- [[Catatan/05-AI-dan-Automation|AI dan Automation]]
 	- [[Catatan/06-Identifikasi-Pendekatan|Identifikasi pendekatan AI]]
-	- [[Materi/01-Introduction-to-AI.pdf|PDF perkuliahan]]
+	- [[01-Introduction-to-AI.pdf|PDF perkuliahan]]
 
 - ## Intelligent Agent
 	- [[Catatan/01-Agent-Function|Agent, percept, sensor, dan actuator]]

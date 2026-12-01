@@ -26,3 +26,13 @@ etc/
 KU4078_Studium-Generale/
 WI2022_Manajemen-Projek/
 Latihan-Soal/
+
+# added during Horus migration
+node_modules/
+__pycache__/
+.agents/
+.aws/
+.claude/
+.codex/
+# too big for GitHub (>100 MB), kept on disk only
+Semester-5/IF3151_Interaksi-Manusia-Komputer/Tugas-Besar/Tubes/COMPLETE-BintangMuda.pdf

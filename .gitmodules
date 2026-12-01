@@ -16,9 +16,6 @@
 [submodule "Semester-3/IF2150_Rekayasa-Perangkat-Lunak/Tugas-Besar"]
 	path = Semester-3/IF2150_Rekayasa-Perangkat-Lunak/Tugas-Besar
 	url = https://github.com/nicholaswisee/IF2150-2025-K01-G11-Tabung.git
-[submodule "Semester-3/IF2120_Probabilitas-dan-Statistika/Tugas-Besar"]
-	path = Semester-3/IF2120_Probabilitas-dan-Statistika/Tugas-Besar
-	url = https://github.com/raulinns/Tubes-Probstat.git
 [submodule "Semester-3/IF2123_Aljabar-Linear-dan-Geometri/Tugas-Besar-1"]
 	path = Semester-3/IF2123_Aljabar-Linear-dan-Geometri/Tugas-Besar-1
 	url = https://github.com/IRK-23/algeo1-tidak-tahu-ares-cukup-ares.git
@@ -58,3 +55,24 @@
 [submodule "Semester-4/IF2240_Basis-Data/Tugas-Besar"]
 	path = Semester-4/IF2240_Basis-Data/Tugas-Besar
 	url = https://github.com/naufalromi/TTS_IF2240_Tubes_2026
+[submodule "Semester-5/IF3110_Pengembangan-Aplikasi-Web/Tugas-Besar/Tubes"]
+	path = Semester-5/IF3110_Pengembangan-Aplikasi-Web/Tugas-Besar/Tubes
+	url = https://github.com/raulinns/IF3110_K02_02_Tocatdz_2.0.git
+[submodule "Semester-5/IF3130_Sistem-Paralel-dan-Terdistribusi/Tugas-Besar/Tubes"]
+	path = Semester-5/IF3130_Sistem-Paralel-dan-Terdistribusi/Tugas-Besar/Tubes
+	url = https://gitlab.sister.works/13524056/tugas-besar-if3130-sistem-paralel-dan-terdistribusi-kitabrongawi.git
+[submodule "Semester-5/IF3130_Sistem-Paralel-dan-Terdistribusi/Tugas-Kecil"]
+	path = Semester-5/IF3130_Sistem-Paralel-dan-Terdistribusi/Tugas-Kecil
+	url = https://gitlab.sister.works/13524032/tugas-kecil-if-3130-sistem-paralel-dan-terdistribusi-kitab-rongawi.git
+[submodule "Semester-5/IF3140_Sistem-Basis-Data/Tugas-Besar/Tubes"]
+	path = Semester-5/IF3140_Sistem-Basis-Data/Tugas-Besar/Tubes
+	url = https://github.com/SBD-SQLite/mini-dbms-sqlite.git
+[submodule "Semester-5/IF3140_Sistem-Basis-Data/Praktikum/Praktikum-5"]
+	path = Semester-5/IF3140_Sistem-Basis-Data/Praktikum/Praktikum-5
+	url = https://github.com/iammadsfq/Praktikum-DI-IF3140-2026-1
+[submodule "Semester-5/IF3170_Inteligensi-Artifisial/Tugas-Besar/Tubes-1"]
+	path = Semester-5/IF3170_Inteligensi-Artifisial/Tugas-Besar/Tubes-1
+	url = https://github.com/raulinns/IF3170_G55_Tocatdz.git
+[submodule "Semester-5/IF3170_Inteligensi-Artifisial/Tugas-Besar/Tubes-2"]
+	path = Semester-5/IF3170_Inteligensi-Artifisial/Tugas-Besar/Tubes-2
+	url = https://github.com/bangedaw/IF3170_G02_nutellabear.git
