@@ -10,7 +10,7 @@ cssclasses:
 
 
 - ## Materi Perkuliahan
-	- [[ProbabilityStatistics_for_EngineersScientists(9th_Edition)_Walpole.pdf|Buku Pengampu]]
+	-  [[ProbabilityStatistics_for_EngineersScientists(9th_Edition)_Walpole.pdf|Buku Pengampu]]
 	- [[00-Deskripsi-Kuliah.pdf]]
 	- [[00-Rencana-Perkuliahan.pdf]]
 	- [[01-Introduction-to-Statistics.pdf]]

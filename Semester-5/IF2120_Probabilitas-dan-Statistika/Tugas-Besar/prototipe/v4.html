@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipe Slide Tugas Besar IF2120 (v3, consulting deck)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,600;0,700;0,800;1,400;1,600;1,700;1,800&family=Playfair+Display:ital,wght@0,700;1,700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="data.js"></script>
+<script src="content.js"></script>
+<style>
+  :root {
+    --navy: #14284B; --blue: #2F5D94; --sky: #9DC9EC; --pale: #CFE3F5; --wash: #F2F7FC;
+    --yellow: #F2B84B; --amber: #C18A44; --ink: #14284B; --muted: #4A5F80; --line: #CFE3F5;
+    --hk: "Hanken Grotesk", system-ui, sans-serif; --pf: "Playfair Display", serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: #dfe7f1; scrollbar-color: var(--blue) #dfe7f1; }
+  body { font-family: var(--hk); color: var(--ink); padding: 32px 0 64px; }
+  ::selection { background: var(--yellow); color: var(--navy); }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+  .deck { display: flex; flex-direction: column; align-items: center; gap: 28px; }
+  .frame { width: calc(1920px * var(--s, 0.5)); height: calc(1080px * var(--s, 0.5)); position: relative; flex: none; box-shadow: 0 10px 30px rgba(20,40,75,.18); }
+  .slide { width: 1920px; height: 1080px; position: absolute; left: 0; top: 0; transform: scale(var(--s, 0.5)); transform-origin: top left; background: #fff; overflow: hidden; font-variant-numeric: tabular-nums; }
+
+  /* keyword highlight: marker on white, yellow text on dark */
+  b.k { font-weight: 800; background: linear-gradient(transparent 58%, rgba(242,184,75,0.75) 58%); padding: 0 2px; }
+  .on-dark b.k, .bh b.k { background: none; color: var(--yellow); }
+  sup { font-size: .6em; line-height: 0; }
+  .katex { font-size: 1.06em; color: var(--ink); }
+  .katex-display { margin: 0.35em 0; }
+
+  /* header */
+  .hd { position: absolute; left: 0; right: 0; top: 0; height: 168px; }
+  .hd .blk { position: absolute; left: 0; top: 34px; width: 30px; height: 112px; background: var(--navy); border-radius: 0 6px 6px 0; }
+  .hd .blk::after { content: ""; position: absolute; left: 0; bottom: 0; width: 30px; height: 28px; background: var(--yellow); border-radius: 0 0 6px 0; }
+  .hd .lbl { position: absolute; left: 64px; top: 26px; font-family: var(--pf); font-style: italic; font-weight: 700; font-size: 26px; color: var(--blue); }
+  .hd .ttl { position: absolute; left: 64px; top: 66px; width: 1480px; font-weight: 800; font-style: italic; font-size: 42px; line-height: 1.14; letter-spacing: -0.015em; color: var(--navy); text-wrap: balance; }
+  .hd .logo { position: absolute; right: 64px; top: 38px; height: 84px; width: 84px; object-fit: contain; }
+  .hd .pgn { position: absolute; right: 64px; top: 56px; font-size: 26px; font-weight: 700; color: var(--blue); }
+  .hd::after { content: ""; position: absolute; left: 64px; right: 64px; bottom: 6px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--navy), var(--blue) 70%, var(--yellow)); }
+
+  /* footer tabs */
+  .ft { position: absolute; left: 0; right: 0; bottom: 0; height: 84px; border-radius: 0; background: linear-gradient(90deg, #14284B 0%, #2F5D94 70%, #4a7fb5 100%); display: flex; align-items: center; padding: 0 56px; gap: 8px; box-shadow: 0 -6px 18px rgba(20,40,75,.18); }
+  .ft .tab { flex: 1 1 auto; height: 56px; padding: 0 20px; display: grid; place-items: center; border-radius: 14px; font-weight: 700; font-style: italic; font-size: 24px; color: rgba(255,255,255,.92); white-space: nowrap; }
+  .ft .tab.on { background: #fff; color: var(--navy); font-weight: 800; box-shadow: 0 6px 14px rgba(3,9,22,0.3); }
+
+  .body { position: absolute; left: 64px; right: 64px; top: 192px; bottom: 120px; }
+
+  /* boxes */
+  .bx { border: 2px solid var(--line); border-radius: 18px; overflow: hidden; background: #fff; display: flex; flex-direction: column; box-shadow: 0 12px 28px rgba(20,40,75,0.16); }
+  .bx .bh { background: linear-gradient(90deg, #14284B, #2F5D94); color: #fff; font-weight: 800; font-style: italic; font-size: 27px; padding: 11px 24px; display: flex; align-items: center; gap: 12px; }
+  .bx .bh .ic { width: 30px; height: 30px; color: var(--yellow); flex: none; }
+  .bx .bh.nodot::before { content: ""; width: 12px; height: 12px; border-radius: 4px; background: var(--yellow); flex: none; }
+  .bx .bb { background: var(--wash); padding: 14px 26px; flex: 1; }
+  .bx .bb.w { background: #fff; }
+  .ybar { background: linear-gradient(100deg, #F2B84B 0%, #F8D68C 100%); border-radius: 18px; padding: 16px 26px; color: var(--navy); box-shadow: 0 12px 26px rgba(193,138,68,0.35); position: relative; }
+  .ybar .ic { width: 44px; height: 44px; color: var(--navy); flex: none; }
+  .ybar.row { display: flex; align-items: center; gap: 22px; }
+  .ybar.row .tx { font-size: 30px; line-height: 1.25; font-weight: 600; } .ybar.row .tx b { font-weight: 800; }
+  .ybar .v { font-weight: 800; font-style: italic; font-size: 48px; line-height: 1.05; letter-spacing: -0.02em; }
+  .ybar p { font-size: 24px; line-height: 1.28; margin-top: 4px; color: var(--navy); }
+  p, li { font-size: 28px; line-height: 1.4; color: var(--ink); }
+
+  /* cols */
+  .two { display: grid; grid-template-rows: minmax(0,1fr); grid-template-columns: minmax(0,1fr) minmax(0,0.9fr); gap: 26px; height: 100%; }
+  .stack { display: flex; flex-direction: column; gap: 22px; min-height: 0; min-width: 0; }
+  .stack .bx.grow { flex: 1; }
+  .q { font-size: calc(28px * var(--k, 1)); line-height: 1.36; }
+  ul.bl { list-style: none; } ul.bl li { position: relative; padding-left: 30px; margin-bottom: 9px; font-size: calc(28px * var(--k, 1)); line-height: 1.34; }
+  ul.bl li::before { content: ""; position: absolute; left: 0; top: 16px; width: 12px; height: 12px; border-radius: 3px; background: var(--blue); }
+  .math { font-size: calc(38px * var(--k, 1)); }
+  .code { background: #0f2040; border-radius: 12px; padding: 18px 26px; font-family: var(--mono); font-size: calc(23px * var(--k, 1)); line-height: 1.45; color: #e6f0fb; white-space: pre; overflow: hidden; }
+  .code .kw { color: #F2B84B; font-weight: 700; } .code .st { color: #9be7c4; } .code .nm { color: #ffb4a2; } .code .cm { color: #7b93b4; }
+
+  /* steps */
+  .steps { display: flex; flex-direction: column; gap: 14px; height: 100%; }
+  .steps .srow { flex: 1; }
+  .srow { display: grid; grid-template-columns: 340px 1fr; gap: 14px; align-items: stretch; }
+  .chevw { filter: drop-shadow(0 6px 8px rgba(20,40,75,0.28)); display: flex; }
+  .chevw .chev { flex: 1; }
+  .chev { clip-path: polygon(0 0, calc(100% - 30px) 0, 100% 50%, calc(100% - 30px) 100%, 0 100%); background: linear-gradient(90deg, #14284B, #2F5D94); color: #fff; display: flex; align-items: center; gap: 14px; padding: 0 44px 0 22px; font-weight: 800; font-style: italic; font-size: 25px; line-height: 1.1; }
+  .chev i { font-style: italic; font-weight: 800; font-size: 34px; color: var(--yellow); }
+  .sbox { background: linear-gradient(180deg, #fff, var(--wash)); box-shadow: 0 6px 16px rgba(20,40,75,0.1); border: 2px solid var(--line); border-radius: 14px; padding: 0 24px; display: flex; align-items: center; font-size: 30px; line-height: 1.3; min-height: 98px; }
+  .sbox .k2 { font-weight: 800; background: linear-gradient(transparent 58%, rgba(242,184,75,0.75) 58%); }
+  .col-r { display: flex; flex-direction: column; gap: 16px; }
+  .stt { display: grid; grid-template-columns: auto 1fr; gap: 6px 22px; font-size: 26px; white-space: nowrap; color: var(--muted); align-items: baseline; }
+  .stt b { color: var(--navy); font-weight: 800; }
+  .plot svg { width: 100%; height: auto; display: block; }
+  .plot .cap { font-size: 25px; line-height: 1.3; margin-top: 2px; color: var(--ink); }
+
+  /* tables / bars */
+  table.t { width: 100%; border-collapse: collapse; font-size: 28px; }
+  table.t th { background: var(--navy); color: #fff; text-align: right; font-weight: 700; font-style: italic; font-size: 24px; padding: 11px 14px; }
+  table.t th:first-child, table.t td:first-child { text-align: left; }
+  table.t td { text-align: right; padding: 9px 14px; border-bottom: 1px solid var(--line); }
+  table.t tr:nth-child(even) td { background: var(--wash); }
+  table.t td.hi { font-weight: 800; background: rgba(242,184,75,0.55) !important; }
+  .bars { display: grid; row-gap: 17px; align-content: start; }
+  .bars .r { display: grid; align-items: center; column-gap: 20px; font-size: 27px; }
+  .bars .head { color: var(--muted); font-size: 23px; font-weight: 700; font-style: italic; }
+  .bars .track { height: 30px; background: #E7EFF8; border-radius: 6px; overflow: hidden; }
+  .bars .fill { height: 100%; background: var(--blue); border-radius: 6px; } .bars .fill.hi { background: var(--yellow); }
+  .bars .val { text-align: right; font-weight: 800; } .bars .num { text-align: right; color: var(--muted); }
+  .hists { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .hists svg { width: 100%; height: auto; display: block; }
+  .hists .cap { font-size: 27px; margin-top: 8px; line-height: 1.3; }
+  .cats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 22px; }
+  .cats .bb { font-size: 27px; }
+  .ledger { width: 100%; border-collapse: collapse; font-size: 29px; }
+  .ledger th { background: var(--navy); color: #fff; font-style: italic; font-weight: 700; font-size: 24px; padding: 12px 16px; text-align: left; }
+  .ledger td { padding: 0 16px; height: 70px; border-bottom: 1px solid var(--line); }
+  .ledger tr:nth-child(even) td { background: var(--wash); }
+  .ledger .id { font-weight: 800; font-style: italic; color: var(--blue); width: 80px; } .ledger td:nth-child(3) { width: 235px; } .ledger td:nth-child(4) { width: 210px; white-space: nowrap; }
+  .pill { white-space: nowrap; display: inline-block; padding: 5px 20px; border-radius: 999px; font-weight: 800; font-size: 25px; background: var(--yellow); color: var(--navy); }
+  .pill.no { background: #fff; border: 2px solid var(--pale); color: var(--muted); font-weight: 700; }
+  .tri { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; height: 100%; }
+  .tri .bb p { font-size: 30px; line-height: 1.45; }
+  .crow { display: grid; grid-template-columns: 280px 1fr; gap: 14px; margin-bottom: 20px; }
+  .crow .sbox { font-size: 34px; min-height: 150px; }
+
+  .colw { display: flex; flex-direction: column; gap: 20px; height: 100%; }
+  .colw .two { flex: 1; min-height: 0; }
+  .gen { display: grid; grid-template-rows: minmax(0,1fr); grid-template-columns: 900px minmax(0,1fr); gap: 24px; height: 100%; }
+  .gen .stack { gap: 18px; }
+  .duo { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 18px; flex: 1; min-height: 0; }
+  .duo .bx { min-height: 0; }
+  .q.g { font-size: 21px; line-height: 1.36; }
+  ul.bl.g li { font-size: 24px; margin-bottom: 4px; }
+  .math.g { font-size: calc(25px * var(--k, 1)); } .math.g .katex-display { margin: 0.2em 0; }
+  .code.g { font-size: calc(19px * var(--k, 1)); padding: 12px 16px; line-height: 1.4; }
+  p.sm { font-size: 29px; line-height: 1.38; }
+  .minis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .mini { background: var(--wash); border: 2px solid var(--line); border-radius: 14px; padding: 12px 12px 6px; box-shadow: 0 6px 14px rgba(20,40,75,0.1); }
+  .mini .mn { font-weight: 800; font-style: italic; font-size: 24px; color: var(--navy); }
+  .mini svg { width: 100%; height: auto; display: block; } .mini p { font-size: 23px; line-height: 1.25; margin-top: 4px; }
+  .chips3 { display: grid; gap: 12px; margin-top: 18px; } .chips3 span { background: var(--wash); border: 2px solid var(--line); border-radius: 12px; padding: 10px 16px; font-size: 25px; box-shadow: 0 4px 10px rgba(20,40,75,0.08); } .chips3 b { font-weight: 800; background: linear-gradient(transparent 58%, rgba(242,184,75,0.75) 58%); }
+  .crows { display: flex; flex-direction: column; gap: 20px; height: 100%; } .crows .crow { flex: 1; margin: 0; } .crow .sbox { min-height: 0; }
+  table.t td.hi { font-weight: 800; }
+  .gen table.t { font-size: 25px; } .gen table.t td { padding: 6px 12px; } .gen table.t th { font-size: 22px; padding: 8px 12px; }
+
+  .item { display: flex; flex-direction: column; align-items: center; gap: 0; }
+
+  html.pres { background: #000; overflow: hidden; }
+  html.pres body { padding: 0; background: #000; }
+  .pres .deck { position: fixed; inset: 0; display: grid; place-items: center; gap: 0; }
+  .pres .item { grid-area: 1 / 1; visibility: hidden; }
+  .pres .item.cur { visibility: visible; }
+  .pres .frame { box-shadow: none; border-radius: 0; }
+  .hint { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: rgba(20,40,75,.92); color: #fff; font: 600 14px "Hanken Grotesk", sans-serif; padding: 8px 16px; border-radius: 10px; transition: opacity .6s; z-index: 5; }
+  .hint.off { opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<main class="deck" id="deck"></main>
+<script>
+const D = window.DATA, TOTAL = 23;
+const hl = (s) => s.replace(/\{\{(.*?)\}\}/g, '<b class="k">$1</b>');
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const idn = (v, d) => v.toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d });
+const SECS = ['Statistik Deskriptif', 'Outlier', 'Histogram dan Bar Chart', 'Bentuk Distribusi', 'Hipotesis Satu Sampel', 'Hipotesis Dua Sampel'];
+const STEPN = ['Hipotesis nol', 'Hipotesis alternatif', 'Taraf signifikansi', 'Statistik uji dan daerah kritis', 'Perhitungan', 'Keputusan dan kesimpulan'];
+
+function codeHtml(src) {
+  const re = /(#.*$)|("[^"\n]*")|\b(def|return|for|in|if|else|import|from)\b|\b(\d+(?:\.\d+)?)\b/gm;
+  return esc(src).replace(re, (m, cm, st, kw, nm) => cm ? `<span class="cm">${cm}</span>` : st ? `<span class="st">${st}</span>` : kw ? `<span class="kw">${kw}</span>` : `<span class="nm">${nm}</span>`);
+}
+function meta(n) {
+  if (n === 2) return { lbl: 'Ringkasan jawaban dan data', sec: -1 };
+  if (n >= 3 && n <= 6) { const i = n - 3; return { lbl: 'Soal ' + (i + 1) + ' · ' + GEN[i].topic, sec: i }; }
+  if (n >= 7 && n <= 22) { const i = Math.floor((n - 7) / 2); return { lbl: (n - 7) % 2 === 0 ? TESTS[i].tag : TESTS[i].tag + ' · ' + TESTS[i].topic, sec: i < 4 ? 4 : 5 }; }
+  return { lbl: 'Penutup', sec: -1 };
+}
+function wrap(n, title, inner) {
+  const m = meta(n);
+  return `<section class="slide" aria-label="Slide ${n}">
+    <header class="hd"><div class="blk"></div><div class="lbl">${m.lbl}</div><div class="ttl">${hl(title)}</div><img class="logo" src="aset/logo_itb.png" alt="Logo ITB"></header>
+    <div class="body">${inner}</div>
+    <nav class="ft" aria-label="Bagian laporan">${SECS.map((t, i) => `<span class="tab ${m.sec === i ? 'on' : ''}">${t}</span>`).join('')}</nav></section>`;
+}
+const IC = {
+  doc: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7"/>',
+  target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+  sigma: '<path d="M18 5H7l6 7-6 7h11"/>',
+  code: '<path d="M8 8l-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/>',
+  check: '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
+  chart: '<path d="M5 20V10M12 20V4M19 20v-7"/>',
+  data: '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+  warn: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>',
+  flag: '<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>',
+  shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>',
+  bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>'
+};
+const ico = (k) => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
+const box = (head, body, cls, w, icon) => `<div class="bx ${cls || ''}"><div class="bh ${icon ? '' : 'nodot'}">${icon ? ico(icon) : ''}${head}</div><div class="bb ${w ? 'w' : ''}">${body}</div></div>`;
+
+/* ---- charts (white background) ---- */
+function ciPlot(o) {
+  const W = 600, H = 214, padL = 34, padR = 34, axisY = 166;
+  const x = (v) => padL + ((v - o.min) / (o.max - o.min)) * (W - padL - padR);
+  let ticks = '';
+  for (const t of o.ticks) ticks += `<line x1="${x(t.v)}" y1="${axisY}" x2="${x(t.v)}" y2="${axisY + 8}" stroke="#7d93b2" stroke-width="2"/><text x="${x(t.v)}" y="${axisY + 34}" text-anchor="middle" font-size="22" fill="#4A5F80">${t.l}</text>`;
+  const lab = (px, txt, a) => `<text x="${px}" y="92" text-anchor="${a}" font-size="26" font-weight="800" fill="#14284B" stroke="#fff" stroke-width="8" paint-order="stroke">${txt}</text>`;
+  const ha = x(o.h0) < 150 ? 'start' : (x(o.h0) > W - 150 ? 'end' : 'middle');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.alt}">
+    <line x1="${padL}" y1="${axisY}" x2="${W - padR}" y2="${axisY}" stroke="#9DB4D0" stroke-width="3"/>${ticks}
+    <line x1="${x(o.h0)}" y1="42" x2="${x(o.h0)}" y2="${axisY}" stroke="#C18A44" stroke-width="4" stroke-dasharray="10 8"/>
+    <text x="${x(o.h0)}" y="26" text-anchor="${ha}" font-size="26" font-weight="800" fill="#8A5D1F">${o.h0l}</text>
+    <rect x="${x(o.lo)}" y="108" width="${x(o.hi) - x(o.lo)}" height="30" rx="15" fill="#2F5D94"/>
+    <circle cx="${x(o.est)}" cy="123" r="19" fill="#F2B84B" stroke="#14284B" stroke-width="5"/>
+    ${lab(x(o.lo), o.lol, 'end')}${lab(x(o.hi), o.hil, 'start')}</svg>`;
+}
+function barRows(rows, cfg) {
+  let h = '<div class="bars">';
+  if (cfg.head) h += `<div class="r head" style="grid-template-columns:${cfg.cols}">` + cfg.head.map((t, i) => `<div class="${i === 0 ? '' : 'num'}">${t}</div>`).join('') + '</div>';
+  for (const r of rows) {
+    const w = Math.max(0.5, (r.v / cfg.max) * 100);
+    h += `<div class="r" style="grid-template-columns:${cfg.cols}"><div>${r.l}</div>${(r.extra || []).map((e) => `<div class="num">${e}</div>`).join('')}<div class="track"><div class="fill ${r.hi ? 'hi' : ''}" style="width:${w}%"></div></div><div class="val">${r.t}</div></div>`;
+  }
+  return h + '</div>';
+}
+function hist(counts, peaks) {
+  const W = 520, H = 372, base = 356, max = Math.max(...counts), gap = 5, bw = (W - gap * (counts.length - 1)) / counts.length;
+  let bars = '';
+  counts.forEach((c, i) => { const bh = Math.max(c === 0 ? 0 : 3, (c / max) * (base - 12)); bars += `<rect x="${i * (bw + gap)}" y="${base - bh}" width="${bw}" height="${bh}" fill="${peaks.includes(i) ? '#F2B84B' : '#2F5D94'}" rx="4"/>`; });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Histogram ${counts.length} interval"><line x1="0" y1="${base}" x2="${W}" y2="${base}" stroke="#9DB4D0" stroke-width="3"/>${bars}</svg>`;
+}
+
+/* ---- slides (v4, compact) ---- */
+const SHORT = {
+  gen: [
+    ['Fungsi buatan sendiri, bukan library', 'Cocokkan dengan {{pandas}} dan {{scipy}}'],
+    ['Aturan {{Tukey}}: pagar IQR', 'Cek kewajaran sebelum menghapus'],
+    ['Interval dengan {{aturan Sturges}}', 'Lebar interval sama untuk semua batang'],
+    ['Baca puncak dan simetri histogram', 'Kuatkan dengan {{skewness}} dan kurtosis']
+  ],
+  test: [
+    ['Uji-{{$t$}} dua arah', '$\\sigma$ tidak diketahui, $n$ besar'],
+    ['Uji-{{$t$}} ekor kiri', "Efek ukuran: Cohen's $d$"],
+    ['Uji-{{$z$}} proporsi, ekor kiri', 'Syarat: $np_0$ dan $nq_0$ besar'],
+    ['Uji-{{$\\chi^2$}} variansi, ekor kanan', '$12^2=144$, asumsi normal dari soal'],
+    ['Uji-{{$t$ Welch}}, ekor kanan', 'Selisih diuji terhadap $d_0=8$'],
+    ['Uji-{{$t$ Welch}}, dua arah', 'Selisih diuji terhadap $d_0=0$'],
+    ['Uji-{{$z$}} dua proporsi, ekor kanan', 'Sukses: $\\mathtt{additives\\_count}>0$'],
+    ['Uji-{{$F$}} dua variansi, dua arah', 'Asumsi normal dari soal']
+  ]
+};
+const GFORM = [
+  '$$\\bar{x}=\\tfrac1n\\textstyle\\sum x_i$$$$s^2=\\tfrac{1}{n-1}\\textstyle\\sum (x_i-\\bar{x})^2$$$$g_1=\\dfrac{m_3}{m_2^{3/2}}$$',
+  '$$\\mathrm{IQR}=Q_3-Q_1$$$$Q_1-1{,}5\\,\\mathrm{IQR}$$$$Q_3+1{,}5\\,\\mathrm{IQR}$$',
+  '$$k=\\lceil 1+\\log_2 n\\rceil=14$$$$w=\\dfrac{x_{\\max}-x_{\\min}}{k}$$',
+  '$$g_1>0\\Rightarrow\\text{miring kanan}$$$$g_2=\\dfrac{m_4}{m_2^2}-3$$'
+];
+const GCODE = [
+  'def f_var(x):\n  m = f_mean(x)\n  s = 0\n  for v in x:\n    s += (v - m) ** 2\n  return s / (len(x) - 1)',
+  'iqr = q3 - q1\nlow = q1 - 1.5 * iqr\nhigh = q3 + 1.5 * iqr\n\nif v < low or v > high:\n  outlier += 1',
+  'n = len(data)\nk = math.ceil(1 + math.log2(n))\nw = (hi - lo) / k',
+  'def f_kurt(x):\n  return f_moment(x, 4) \\\n    / f_moment(x, 2) ** 2 - 3'
+];
+const GFIND = [
+  '<b>Rata-rata di atas median</b> pada 10 dari 10 kolom. Garam paling miring: skewness <b>18,16</b>.',
+  '<b>Outlier hanya di sisi atas</b> dan bukan kesalahan data, jadi data <b>tidak diubah</b>.',
+  '<b>Interval pertama paling padat</b>: fat 58,4%, salt 98,5%. Kategori terbanyak: Sugary snacks, A, No.',
+  '<b>9 dari 10 kolom miring kanan</b>, tak satu pun normal. nutrition_score punya <b>dua puncak</b>.'
+];
+const GTITLE = [
+  'Rata-rata melampaui median pada {{10 dari 10}} kolom numerik',
+  'Outlier ada di sisi atas, tetapi {{bukan kesalahan data}}',
+  'Frekuensi tertinggi menumpuk di {{interval pertama}}',
+  'Sembilan dari sepuluh kolom {{miring ke kanan}}, tidak ada yang {{normal}}'
+];
+
+function histS(counts, peaks) {
+  const W = 520, H = 250, base = 236, max = Math.max(...counts), gap = 5, bw = (W - gap * (counts.length - 1)) / counts.length;
+  let bars = '';
+  counts.forEach((c, i) => { const bh = Math.max(c === 0 ? 0 : 3, (c / max) * (base - 10)); bars += `<rect x="${i * (bw + gap)}" y="${base - bh}" width="${bw}" height="${bh}" fill="${peaks.includes(i) ? '#F2B84B' : '#2F5D94'}" rx="4"/>`; });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Histogram"><line x1="0" y1="${base}" x2="${W}" y2="${base}" stroke="#9DB4D0" stroke-width="3"/>${bars}</svg>`;
+}
+
+function genVisual(i) {
+  if (i === 0) {
+    let rows = '';
+    for (const r of D.desc) rows += `<tr><td>${r.col}</td><td>${idn(r.mean, 2)}</td><td>${idn(r.median, 2)}</td><td>${idn(r.std, 2)}</td><td class="${Math.abs(r.skew) > 4 ? 'hi' : ''}">${idn(r.skew, 2)}</td><td class="${Math.abs(r.kurt) > 30 ? 'hi' : ''}">${idn(r.kurt, 2)}</td></tr>`;
+    return `<table class="t"><thead><tr><th>Kolom</th><th>Rata-rata</th><th>Median</th><th>Std</th><th>Skewness</th><th>Ex. kurtosis</th></tr></thead><tbody>${rows}</tbody></table>`;
+  }
+  if (i === 1) {
+    const d = [['saturated_fat', 559, 11.75], ['sugars', 475, 9.98], ['fiber', 266, 5.59], ['fat', 257, 5.40], ['proteins', 224, 4.71], ['salt', 166, 3.49], ['additives_count', 166, 3.49], ['energy', 35, 0.74], ['nutrition_score', 1, 0.02], ['carbohydrates', 0, 0]];
+    return barRows(d.map((r, k) => ({ l: r[0], extra: [String(r[1])], v: r[2], t: idn(r[2], 2) + '%', hi: k < 2 })), { max: 11.75, cols: '250px 70px 1fr 110px', head: ['Kolom', 'Jumlah', 'Persentase', ''] });
+  }
+  if (i === 2) {
+    const H = window.HIST;
+    const card = (n, h, cap) => `<div class="mini"><div class="mn">${n}</div>${h}<p>${cap}</p></div>`;
+    return `<div class="minis">${card('fat', histS(H.fat.cnt, [0]), hl('{{58,4%}} di [0; 7,14)'))}${card('salt', histS(H.salt.cnt, [0]), hl('{{98,5%}} di [0; 4,07)'))}${card('nutrition_score', histS(H.nutrition_score.cnt, [4, 7]), hl('{{858}} di [0,71; 4,14)'))}</div>
+      <div class="chips3"><span>food_group <b>Sugary snacks</b> 816 (17,15%)</span><span>nutri_score <b>A</b> 1.161 (24,40%)</span><span>palm_oil <b>No</b> 4.402 (92,52%)</span></div>`;
+  }
+  const sorted = [...D.desc].sort((a, b) => b.skew - a.skew);
+  return barRows(sorted.map((r, k) => ({ l: r.col, v: r.skew, t: idn(r.skew, 2), hi: k < 3 })), { max: 18.17, cols: '270px 1fr 100px', head: ['Kolom', 'Skewness', ''] });
+}
+
+function genSlide(n, i) {
+  const g = GEN[i], q = D.general[i];
+  const left = `<div class="stack">
+    ${box('Soal', `<p class="q g">${esc(q)}</p>`, '', false, 'doc')}
+    ${box('Pendekatan', `<ul class="bl g">${SHORT.gen[i].map((a) => `<li>${hl(a)}</li>`).join('')}</ul>`, '', false, 'target')}
+    <div class="duo">${box('Rumus', `<div class="math g">${GFORM[i]}</div>`, '', true, 'sigma')}${box('Kode', `<div class="code g">${codeHtml(GCODE[i])}</div>`, '', true, 'code')}</div></div>`;
+  const right = `<div class="stack"><div class="ybar row">${ico('check')}<div class="tx">${GFIND[i]}</div></div>
+    ${box('Hasil', genVisual(i), 'grow', true, 'chart')}</div>`;
+  return wrap(n, GTITLE[i], `<div class="gen">${left}${right}</div>`);
+}
+
+function testA(n, i) {
+  const t = TESTS[i], q = i < 4 ? D.five[i] : D.six[i - 4];
+  const left = `<div class="stack">${box('Soal', `<p class="q">${esc(q)}</p>`, '', false, 'doc')}${box('Pendekatan', `<ul class="bl">${SHORT.test[i].map((a) => `<li>${hl(a)}</li>`).join('')}</ul>`, 'grow', false, 'target')}</div>`;
+  const right = `<div class="stack">${box('Rumus', `<div class="math">${t.formula}</div>`, '', true, 'sigma')}${box('Kode', `<div class="code">${codeHtml(t.code)}</div>`, 'grow', true, 'code')}</div>`;
+  const band = `<div class="ybar row">${ico('check')}<div class="tx"><b>Jawaban singkat:</b> ${t.verdict.replace('H₀', 'H<sub>0</sub>')}. ${t.concl}</div></div>`;
+  return wrap(n, t.topic, `<div class="colw"><div class="two">${left}${right}</div>${band}</div>`);
+}
+
+function testB(n, i) {
+  const t = TESTS[i];
+  const rows = t.steps.map((s, k) => `<div class="srow"><div class="chevw"><div class="chev"><i>${k + 1}</i>${STEPN[k]}</div></div><div class="sbox"><div>${s}</div></div></div>`).join('');
+  const right = `<div class="col-r">
+    <div class="ybar"><div class="v">${t.verdict}</div><p>${hl(t.concl)}</p></div>
+    ${box('Ukuran hasil', `<div class="stt"><span>Nilai-P</span><b>${t.p}</b><span>Efek ukuran</span><b>${t.effect}</b><span>Selang 95%</span><b>${t.ci}</b></div>`, '', false, 'chart')}
+    ${box('Selang kepercayaan terhadap H₀', `<div class="plot">${ciPlot(t.plot)}<p class="cap">${hl(t.cap)}</p></div>`, 'grow', true, 'target')}</div>`;
+  return wrap(n, t.title, `<div style="display:grid;grid-template-columns:1fr 640px;gap:26px;height:100%"><div class="steps">${rows}</div>${right}</div>`);
+}
+
+function overview(n) {
+  const rows = [['5.1', 'Rata-rata gula sama dengan 12,5 g', 'Tidak ditolak', '0,8157'], ['5.2', 'Rata-rata garam kurang dari 1 g', 'Ditolak', '2,83 × 10<sup>−51</sup>'],
+    ['5.3', 'Proporsi bersawit kurang dari 10%', 'Ditolak', '3,53 × 10<sup>−9</sup>'], ['5.4', 'Simpangan baku lemak camilan manis lebih dari 12 g', 'Ditolak', '0,0135'],
+    ['6.1', 'Selisih skor gizi sawit lebih dari 8 poin', 'Ditolak', '2,73 × 10<sup>−4</sup>'], ['6.2', 'Skor gizi ikan, daging, telur sama dengan susu', 'Tidak ditolak', '0,8007'],
+    ['6.3', 'Aditif Composite foods lebih sering dari Cereals', 'Ditolak', '2,35 × 10<sup>−28</sup>'], ['6.4', 'Variansi lemak camilan manis sama dengan camilan asin', 'Ditolak', '0,0123']];
+  const tr = rows.map((r) => `<tr><td class="id">${r[0]}</td><td>${r[1]}</td><td><span class="pill ${r[2] === 'Ditolak' ? '' : 'no'}">${r[2]}</span></td><td style="text-align:right">${r[3]}</td></tr>`).join('');
+  const table = `<div class="bx grow"><div class="bh">${ico('flag')}Keputusan delapan uji (α = 0,05)</div><div class="bb w" style="padding:0"><table class="ledger"><thead><tr><th>Soal</th><th>Pertanyaan</th><th>Keputusan</th><th style="text-align:right">Nilai-P</th></tr></thead><tbody>${tr}</tbody></table></div></div>`;
+  const side = `<div class="stack">
+    ${box('Kualitas data', hl('<p class="sm">{{4.758}} produk, {{15}} kolom, tanpa nilai kosong dan tanpa nilai mustahil.</p>'), 'grow', false, 'data')}
+    ${box('Outlier', hl('<p class="sm">Aturan {{Tukey}} (pagar IQR). Data {{tidak diubah}}: outlier adalah variasi alami.</p>'), 'grow', false, 'shield')}
+    ${box('Asumsi uji', hl('<p class="sm">Uji-$t$ sahih lewat Teorema Limit Pusat. Uji $\\chi^2$ dan $F$ memakai {{asumsi normal}} dari soal.</p>'), 'grow', false, 'warn')}</div>`;
+  return wrap(n, '{{Garam aman}}, {{sawit jarang}}, dan camilan manis {{tidak seragam}}', `<div style="display:grid;grid-template-columns:1fr 600px;gap:26px;height:100%"><div class="stack">${table}</div>${side}</div>`);
+}
+
+function closing(n) {
+  const r = [['Garam', 'rata-rata 0,70 g, di bawah 1 g'], ['Sawit', '7,48% produk, di bawah 10%'], ['Aditif', 'siap saji 68,80%, sereal 39,10%'], ['Lemak', 'camilan manis lebih konsisten, simpangan baku masih di atas 12 g']];
+  const rows = r.map((x, i) => `<div class="crow"><div class="chevw"><div class="chev"><i>${i + 1}</i>${x[0]}</div></div><div class="sbox"><div>${x[1]}</div></div></div>`).join('');
+  return wrap(n, 'Bomori {{aman}} dari garam dan sawit, tetapi {{waspada}} pada aditif', `<div style="display:grid;grid-template-columns:1fr 620px;gap:26px;height:100%"><div class="crows">${rows}</div>
+    <div class="stack">${box('Keterbatasan', hl('<p class="sm">Uji $\\chi^2$ dan $F$ bergantung pada asumsi normal, padahal lemak miring ke kanan.</p><p class="sm" style="margin-top:18px">Nilai-P kecil pada $n$ besar belum berarti efek besar: pada garam, $d$ hanya {{$-0{,}22$}}.</p>'), 'grow', false, 'warn')}
+    </div></div>`);
+}
+
+function coverSlide() { return `<section class="slide" aria-label="Slide 1"><img src="aset/cover.png" alt="Sampul Tugas Besar IF2120" style="width:1920px;height:1080px;display:block"></section>`; }
+function mount() {
+  const s = [coverSlide(), overview(2)];
+  for (let i = 0; i < 4; i++) s.push(genSlide(3 + i, i));
+  TESTS.forEach((t, i) => { s.push(testA(7 + i * 2, i)); s.push(testB(8 + i * 2, i)); });
+  s.push(closing(23));
+  document.getElementById('deck').innerHTML = s.map((x, i) => `<div class="item"><div class="frame">${x}</div></div>`).join('');
+}
+const ONE = new URLSearchParams(location.search).get('s');
+const SCROLL = new URLSearchParams(location.search).get('scroll') === '1';
+const PRES = !ONE && !SCROLL;
+function fit() {
+  const root = document.documentElement.style;
+  if (ONE) { root.setProperty('--s', 1); return; }
+  if (PRES) { root.setProperty('--s', Math.max(0.2, Math.min(innerWidth / 1920, innerHeight / 1080))); return; }
+  root.setProperty('--s', Math.max(0.2, Math.min(1, (document.documentElement.clientWidth - 64) / 1920)));
+}
+if (PRES) document.documentElement.classList.add('pres');
+mount(); fit();
+if (PRES) {
+  const items = [...document.querySelectorAll('.item')];
+  let cur = 0;
+  const go = (i) => { cur = Math.max(0, Math.min(items.length - 1, i)); items.forEach((it, k) => it.classList.toggle('cur', k === cur)); history.replaceState(null, '', '#' + (cur + 1)); };
+  const start = parseInt(location.hash.slice(1), 10);
+  go(Number.isFinite(start) ? start - 1 : 0);
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); go(0); }
+    else if (e.key === 'End') { e.preventDefault(); go(items.length - 1); }
+    else if (e.key === 'f' || e.key === 'F') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); }
+  });
+  document.addEventListener('click', (e) => { go(e.clientX < innerWidth / 3 ? cur - 1 : cur + 1); });
+  let tx = null;
+  document.addEventListener('touchstart', (e) => { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', (e) => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 40) go(dx < 0 ? cur + 1 : cur - 1); tx = null; });
+  const hint = document.createElement('div'); hint.className = 'hint'; hint.textContent = 'Panah kiri dan kanan untuk ganti slide. F untuk layar penuh.'; document.body.appendChild(hint);
+  setTimeout(() => hint.classList.add('off'), 3200);
+}
+if (ONE) { document.body.style.padding = '0'; document.querySelectorAll('.item').forEach((it, i) => { if (i + 1 !== Number(ONE)) it.remove(); else { it.querySelector('.frame').style.boxShadow = 'none'; } }); }
+function fitBox(el, maxK, parts) {
+  let k = maxK;
+  const bad = () => parts().some((c) => c.scrollHeight > c.clientHeight + 1 || c.scrollWidth > c.clientWidth + 1);
+  while (k > 1) { el.style.setProperty('--k', k.toFixed(2)); if (!bad()) return; k -= 0.05; }
+  el.style.setProperty('--k', '1');
+}
+function fitA() {
+  document.querySelectorAll('.colw .two').forEach((two) => [...two.querySelectorAll(':scope > .stack')].forEach((st, i) => fitBox(st, i === 0 ? 1.3 : 1.7, () => [st, ...st.querySelectorAll('.bx'), ...st.querySelectorAll('.bb'), ...st.querySelectorAll('.code')])));
+  document.querySelectorAll('.gen .duo').forEach((d) => fitBox(d, 1.6, () => [...d.querySelectorAll('.bx'), ...d.querySelectorAll('.bb'), ...d.querySelectorAll('.code')]));
+}
+function renderMath() {
+  if (window.renderMathInElement) {
+    renderMathInElement(document.body, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false });
+    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { fitA(); document.documentElement.setAttribute('data-ready', '1'); if (location.search.includes('dump=1')) dumpData(); });
+  } else setTimeout(renderMath, 100);
+}
+function dumpData() {
+  const out = [...document.querySelectorAll('.slide')].map((sl, i) => {
+    const maths = [...sl.querySelectorAll('.katex')].filter((k) => !k.parentElement.closest('.katex'));
+    const tex = maths.map((k) => { const an = k.querySelector('annotation'); return an ? an.textContent : ''; });
+    let min = 999, minTxt = '';
+    sl.querySelectorAll('*').forEach((e) => {
+      if (e.closest('.katex') || e.tagName === 'STYLE' || e.tagName === 'SCRIPT') return;
+      const own = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.replace(/[\u200b\s]/g, ''));
+      if (!own || e.tagName === 'SUP' || e.tagName === 'SUB') return;
+      const fs = parseFloat(getComputedStyle(e).fontSize);
+      if (fs < min) { min = fs; minTxt = e.textContent.trim().slice(0, 40); }
+    });
+    const stats = { hdr: !!sl.querySelector('.hd'), ftr: !!sl.querySelector('.ft'), chev: sl.querySelectorAll('.chev').length, bx: sl.querySelectorAll('.bx').length, ybar: sl.querySelectorAll('.ybar').length, svg: sl.querySelectorAll('svg[role=img]').length, tbl: sl.querySelectorAll('table').length, code: sl.querySelectorAll('.code').length, math: maths.length };
+    const holders = maths.map((k) => { const h = document.createElement('span'); k.replaceWith(h); return h; });
+    holders.forEach((h) => { h.textContent = ' M '; });
+    const body = sl.querySelector('.body');
+    const bodyWords = body ? body.innerText.split(/\s+/).filter(Boolean).length : 0;
+    holders.forEach((h, j) => { h.textContent = ' ' + tex[j] + ' '; });
+    return Object.assign({ n: i + 1, text: sl.innerText, bodyWords, minFont: min, minTxt }, stats);
+  });
+  const pre = document.createElement('pre'); pre.id = 'dump'; pre.textContent = JSON.stringify(out); document.body.appendChild(pre);
+}
+window.addEventListener('load', renderMath);
+window.addEventListener('resize', fit);
+</script>
+</body>
+</html>

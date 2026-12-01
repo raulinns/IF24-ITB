@@ -1,0 +1,24 @@
+\begin{abstract}
+Makalah ini memaparkan reduksi polinomial dari \textit{Traveling Salesperson Problem} (TSP)
+ke \textit{Pac-Man Routing} sebagai instrumen pembuktian NP-\textit{Completeness}.
+Fokus utama penelitian terletak pada desain fungsi reduksi matematis $f$ yang
+mentransformasi matriks ketetanggaan berbobot graf TSP menjadi matriks labirin
+Pac-Man yang mengandung distribusi titik \textit{pellet} dan bobot jarak lorong.
+Pembuktian NP-\textit{Completeness} Pac-Man Routing dilakukan melalui dua jalur:
+(1) menunjukkan keanggotaan Pac-Man Routing dalam kelas NP dengan mengonstruksi
+\textit{verifier} polinomial, dan (2) membuktikan NP-\textit{hardness} melalui
+reduksi polinomial $\text{TSP} \leq_p \text{Pac-Man Routing}$. Kelayakan fungsi
+reduksi divalidasi secara empiris menggunakan program transformator yang
+diimplementasikan dalam C++. Metrik waktu eksekusi dicatat pada ukuran graf
+$N = 10$ hingga $N = 1{.}000$ untuk membuktikan bahwa transformasi masukan
+beroperasi dalam kompleksitas waktu polinomial $O(n^2)$. Hasil eksperimen
+mengonfirmasi bahwa waktu transformasi tumbuh secara kuadratik seiring
+pertambahan $N$, konsisten dengan klaim polinomial yang menjadi syarat keabsahan
+reduksi. Dengan demikian, makalah ini berkontribusi pada pengembangan bukti formal
+NP-\textit{Completeness} berbasis permainan video klasik.
+\end{abstract}
+
+\begin{IEEEkeywords}
+NP-\textit{Completeness}, Reduksi Polinomial, \textit{Traveling Salesperson Problem},
+Pac-Man Routing
+\end{IEEEkeywords}

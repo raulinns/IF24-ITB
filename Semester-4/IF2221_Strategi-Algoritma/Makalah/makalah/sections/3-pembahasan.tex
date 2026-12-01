@@ -1,0 +1,298 @@
+\section{Hasil dan Pembahasan}
+
+\subsection{Penyusunan Fungsi Reduksi $f$}
+
+Inti dari pembuktian NP-\textit{Completeness} Pac-Man Routing adalah
+konstruksi fungsi reduksi $f$ yang memetakan setiap instans TSP ke instans
+Pac-Man Routing secara benar dan efisien. Diberikan instans TSP
+$\langle G, k \rangle$ dengan $G = (V, E, w)$ dan $|V| = n$, fungsi $f$
+menghasilkan instans Pac-Man Routing $\langle M, P, s, k' \rangle$ melalui
+langkah-langkah berikut.
+
+\subsubsection{Konstruksi Matriks Labirin}
+
+Matriks labirin $M$ dibentuk berukuran $(2n-1) \times (2n-1)$. Ukuran ini
+dipilih agar setiap pasang \textit{pellet} dapat dihubungkan oleh tepat satu
+sel lorong perantara tanpa tumpang-tindih. Sebagai contoh, untuk TSP dengan
+$n = 4$ kota, matriks $M$ berukuran $7 \times 7$ dengan \textit{pellet} pada
+posisi $(0,0)$, $(2,2)$, $(4,4)$, $(6,6)$.
+
+Sel-sel pada posisi diagonal genap merepresentasikan simpul (kota) TSP
+sebagai titik \textit{pellet}:
+$$
+M[2i][2i] = 1 \quad \text{untuk } i = 0, 1, \ldots, n-1.
+$$
+
+Sel-sel di luar diagonal merepresentasikan bobot tepi TSP sebagai bobot lorong:
+$$
+M[2i][2j] = M[2j][2i] = w_{ij} \quad \text{untuk } i \neq j,\ w_{ij} \neq \infty.
+$$
+
+Sel-sel yang tidak mewakili \textit{pellet} maupun lorong diisi $-1$ (dinding).
+Secara ringkas, aturan pengisian $M$ adalah:
+$$
+M[r][c] = \begin{cases}
+1      & \text{jika } r = c = 2i \text{ (pellet ke-}i\text{)} \\
+w_{ij} & \text{jika } r = 2i,\; c = 2j,\; i \neq j,\; w_{ij} \neq \infty \\
+-1     & \text{selainnya (dinding)}
+\end{cases}
+$$
+
+Sebagai ilustrasi, misalkan diberikan instans TSP dengan $n = 3$ kota dan
+matriks bobot:
+$$
+W = \begin{bmatrix}
+\infty & 5 & 8 \\
+5 & \infty & 3 \\
+8 & 3 & \infty
+\end{bmatrix}
+$$
+Maka matriks labirin $M$ berukuran $5 \times 5$ yang dihasilkan oleh $f$ adalah:
+$$
+M = \begin{bmatrix}
+1  & -1 & 5  & -1 & 8  \\
+-1 & -1 & -1 & -1 & -1 \\
+5  & -1 & 1  & -1 & 3  \\
+-1 & -1 & -1 & -1 & -1 \\
+8  & -1 & 3  & -1 & 1
+\end{bmatrix}
+$$
+\textit{Pellet} berada pada $M[0][0]$, $M[2][2]$, dan $M[4][4]$, sedangkan
+bobot lorong antar \textit{pellet} $i$ dan $j$ dibaca dari sel $M[2i][2j]$.
+
+\subsubsection{Penentuan Parameter Reduksi}
+
+Setelah matriks $M$ terbentuk, parameter instans Pac-Man Routing ditentukan secara sistematis. Himpunan \textit{pellet} $P = \{(2i, 2i) \mid i = 0, \ldots, n-1\}$ didefinisikan agar berkorespondensi satu-satu dengan kota-kota pada TSP. Selanjutnya, posisi awal Pac-Man ditentukan pada koordinat $s = (0, 0)$ untuk merepresentasikan kota awal yang dikunjungi oleh \textit{salesman}. Terakhir, batas bobot perjalanan ditetapkan sebesar $k' = k$ karena total bobot rute perjalanan Pac-Man berkorespondensi langsung dengan akumulasi bobot dari siklus Hamiltonan pada TSP.
+
+\subsection{Analisis Kompleksitas Fungsi Reduksi}
+
+\subsubsection{Kompleksitas Waktu}
+
+Fungsi reduksi $f$ mengeksekusi tiga langkah utama secara berurutan. Pertama adalah langkah inisialisasi matriks dinding, di mana seluruh $(2n-1)^2$ sel diisi dengan nilai $-1$ untuk merepresentasikan dinding. Proses inisialisasi ini membutuhkan waktu sebesar:
+$$
+T_1(n) = (2n-1)^2 = 4n^2 - 4n + 1 = O(n^2).
+$$
+Kedua adalah langkah penempatan \textit{pellet}, di mana sebanyak $n$ posisi pada diagonal genap matriks diisi dengan nilai $1$. Waktu yang dibutuhkan untuk menempatkan seluruh \textit{pellet} ini adalah:
+$$
+T_2(n) = n = O(n).
+$$
+Ketiga adalah langkah penempatan bobot lorong, di mana sebanyak $n(n-1)$ pasang sel $(2i, 2j)$ dengan $i \neq j$ dan $w_{ij} \neq \infty$ diisi dengan nilai bobot $w_{ij}$ dari matriks TSP. Karena pembacaan setiap entri matriks TSP dilakukan dalam waktu konstan $O(1)$, total waktu untuk langkah ini adalah:
+$$
+T_3(n) = n(n-1) = O(n^2).
+$$
+
+Dengan menjumlahkan kontribusi dari ketiga tahapan tersebut, total kompleksitas waktu dari fungsi reduksi $f$ adalah:
+$$T_f(n) = T_1(n) + T_2(n) + T_3(n) = O(n^2) + O(n) + O(n^2) = O(n^2).$$
+Hasil ini membuktikan bahwa fungsi reduksi $f$ memenuhi syarat polinomialitas yang diperlukan dalam pembuktian formal~\cite{sipser2012}.
+
+\subsubsection{Kompleksitas Ruang}
+
+Matriks $M$ berukuran $(2n-1) \times (2n-1)$ membutuhkan ruang:
+$$S_f(n) = (2n-1)^2 \cdot O(1) = O(n^2).$$
+Ruang ini juga polinomial terhadap $n$.
+
+\subsubsection{Perbandingan Kompleksitas TSP dan Pac-Man Routing}
+
+Tabel~\ref{tab:kompleksitas} merangkum kompleksitas beberapa operasi utama
+pada instans TSP berukuran $n$ dan instans Pac-Man Routing hasil reduksi.
+
+\begin{table}[h]
+\centering
+\caption{Perbandingan Kompleksitas Operasi}
+\label{tab:kompleksitas}
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Operasi}             & \textbf{TSP ($n$ kota)} & \textbf{Pac-Man Routing} \\
+\hline
+Ukuran representasi          & $O(n^2)$                & $O(n^2)$                \\
+Fungsi reduksi $f$           & ---                     & $O(n^2)$                \\
+Verifikasi solusi            & $O(n)$                  & $O(n)$                  \\
+Penghitungan bobot rute      & $O(n)$                  & $O(n)$                  \\
+Pengecekan kunjungan semua   & $O(n)$                  & $O(n)$                  \\
+\hline
+\end{tabular}
+\end{table}
+
+Terlihat bahwa operasi-operasi utama pada Pac-Man Routing memiliki kompleksitas
+yang sebanding dengan TSP, dan fungsi reduksi $f$ sendiri hanya menambah
+overhead $O(n^2)$---polinomial. Ini mengonfirmasi bahwa reduksi tidak
+mengubah kelas kompleksitas masalah yang terlibat.
+
+\subsection{Bukti Kebenaran Reduksi}
+
+\subsubsection{TSP ``Ya'' $\Rightarrow$ Pac-Man Routing ``Ya''}
+
+Misalkan terdapat siklus Hamiltonan $\pi = (v_0, v_1, \ldots, v_{n-1}, v_0)$
+pada $G$ dengan total bobot $W(\pi) = \sum_{i=0}^{n-1} w_{v_i, v_{(i+1)\bmod n}} \leq k$.
+Rute Pac-Man dikonstruksi mengikuti urutan $\pi$: mulai dari sel $(2v_0, 2v_0)$,
+bergerak ke sel $(2v_1, 2v_1)$ melalui lorong berbobot $M[2v_0][2v_1] = w_{v_0,v_1}$,
+dan seterusnya hingga kembali ke $(2v_0, 2v_0)$. Total bobot rute Pac-Man:
+$$W(\rho) = \sum_{i=0}^{n-1} M[2v_i][2v_{(i+1)\bmod n}] = \sum_{i=0}^{n-1} w_{v_i, v_{(i+1)\bmod n}} = W(\pi) \leq k = k'.$$
+Karena $W(\rho) \leq k'$, instans Pac-Man Routing menjawab ``Ya''.
+
+\subsubsection{Pac-Man Routing ``Ya'' $\Rightarrow$ TSP ``Ya''}
+
+Misalkan terdapat rute Pac-Man $\rho = (p_0, p_1, \ldots, p_{n-1}, p_0)$
+yang mengunjungi semua \textit{pellet} dalam $P$ dengan bobot total
+$W(\rho) \leq k'$. Setiap $p_i = (2u_i, 2u_i)$ berkorespondensi dengan
+kota $v_{u_i} \in V$ TSP. Karena:
+$$M[2u_i][2u_{i+1}] = w_{u_i, u_{i+1}}$$
+maka urutan $(v_{u_0}, v_{u_1}, \ldots, v_{u_{n-1}}, v_{u_0})$ membentuk
+siklus Hamiltonan pada $G$ dengan total bobot:
+$$W(\pi) = \sum_{i=0}^{n-1} w_{u_i, u_{(i+1)\bmod n}} = W(\rho) \leq k' = k.$$
+Oleh karena itu, instans TSP menjawab ``Ya''. $\blacksquare$
+
+\subsection{Bukti Pac-Man Routing $\in$ NP}
+
+Untuk membuktikan bahwa Pac-Man Routing berada dalam kelas NP, perlu
+ditunjukkan bahwa setiap solusi ``Ya'' dari masalah ini dapat \emph{diverifikasi}
+dalam waktu polinomial menggunakan sebuah \textit{certificate} berukuran
+polinomial \cite{sipser2012}. Dengan kata lain, kita tidak perlu \emph{menemukan}
+solusi---cukup diberikan solusi kandidat, kita bisa memverifikasi kebenarannya
+secara efisien.
+
+\subsubsection{Definisi \textit{Certificate}}
+
+Untuk instans Pac-Man Routing $\langle M, P, s, k' \rangle$ dengan $|P| = n$,
+\textit{certificate} yang digunakan adalah urutan terurut kunjungan \textit{pellet}:
+$$c = (p_0,\; p_1,\; p_2,\; \ldots,\; p_{n-1},\; p_0)$$
+di mana setiap $p_i$ adalah koordinat sebuah sel \textit{pellet} dalam matriks $M$.
+Elemen pertama dan terakhir sama ($p_0$) untuk menegaskan bahwa rute membentuk
+siklus tertutup. Ukuran \textit{certificate} adalah $|c| = n + 1 = O(n)$,
+yang merupakan fungsi polinomial terhadap ukuran masukan.
+
+\subsubsection{Konstruksi \textit{Verifier} $V$}
+
+\textit{Verifier} deterministik $V$ menerima pasangan masukan berupa instans $\langle M, P, s, k'\rangle$ dan \textit{certificate} $c$. Untuk memastikan keabsahan \textit{certificate} tersebut, verifikator melakukan pemeriksaan melalui poin-poin analisis berikut.
+\begin{IEEEitemize}
+    \item Verifikasi posisi awal dilakukan dengan mencocokkan apakah elemen pertama rute $p_0$ sama dengan titik mula $s$ yang ditentukan pada instans. Jika tidak cocok, verifikator langsung menolak solusi. Pemeriksaan ini membutuhkan waktu konstan $O(1)$.
+    \item Verifikasi keanggotaan \textit{pellet} dilakukan dengan memeriksa apakah seluruh posisi $p_i$ dalam $c$ merupakan bagian dari himpunan \textit{pellet} $P$. Dengan menyimpan koordinat $P$ ke dalam \textit{hash set}, pengecekan untuk setiap elemen dapat berjalan dalam $O(1)$ sehingga pemeriksaan seluruh rute memakan waktu $O(n)$.
+    \item Verifikasi kunjungan tepat satu kali bertujuan menjamin bahwa tidak ada \textit{pellet} yang dikunjungi lebih dari sekali atau justru terlewat. Pengecekan ini memanfaatkan bantuan larik penanda \texttt{visited} bertipe boolean berukuran $n$. Setiap kali sebuah \textit{pellet} dikunjungi, statusnya diubah menjadi \texttt{true}. Jika ditemukan \textit{pellet} yang sudah ditandai sebelumnya, verifikator akan langsung menolak solusi. Langkah ini diselesaikan dalam waktu $O(n)$.
+    \item Verifikasi batas total bobot dilakukan dengan menghitung jumlah bobot perpindahan Pac-Man sepanjang rute perjalanan. Jika verifikator mendeteksi adanya lintasan yang menabrak dinding (ditandai dengan nilai $-1$ pada matriks $M$) atau jika akumulasi bobot melebihi batas nilai $k'$, solusi akan ditolak. Proses penjumlahan dan perbandingan akhir ini diselesaikan dalam waktu $O(n)$.
+\end{IEEEitemize}
+
+\subsubsection{Analisis Kompleksitas \textit{Verifier}}
+
+Total waktu $V$ adalah jumlah waktu keempat langkah:
+$$T_V(n) = O(1) + O(n) + O(n) + O(n) = O(n).$$
+
+Karena $T_V(n) = O(n)$ dan ukuran \textit{certificate} $|c| = O(n)$,
+maka \textit{verifier} $V$ adalah \textit{verifier} polinomial yang valid.
+
+\subsubsection{Kebenaran \textit{Verifier}}
+
+Kebenaran dari \textit{verifier} $V$ dibuktikan melalui dua kriteria utama berikut.
+\begin{IEEEitemize}
+    \item Aspek kelengkapan (\textit{completeness}) menjamin bahwa jika instans awal bernilai benar (jawaban ``Ya''), maka terdapat minimal satu rute perjalanan Pac-Man $\rho$ yang valid. Apabila rute $\rho$ ini dimasukkan sebagai \textit{certificate}, seluruh tahapan pemeriksaan pada verifikator dipastikan lolos, sehingga verifikator memberikan keputusan untuk menerima.
+    \item Aspek kesahihan (\textit{soundness}) menjamin bahwa jika verifikator memberikan keputusan menerima terhadap suatu \textit{certificate} $c$, maka rute tersebut telah terverifikasi memenuhi semua batasan masalah. Rute tersebut terbukti dimulai dari posisi awal yang tepat, melintasi koordinat \textit{pellet} yang valid tanpa menembus dinding, mengunjungi setiap \textit{pellet} tepat satu kali, dan memiliki total bobot perjalanan tidak melebihi $k'$. Keberadaan rute semacam ini membuktikan bahwa instans Pac-Man Routing tersebut memang bernilai benar.
+\end{IEEEitemize}
+
+Karena \textit{verifier} polinomial yang \textit{sound} dan \textit{complete}
+ada, dan \textit{certificate} berukuran polinomial, maka:
+$$\textbf{Pac-Man Routing} \in \textbf{NP.} \quad \blacksquare$$
+
+\subsection{Kesimpulan Bukti NP-\textit{Completeness}}
+
+Pembuktian formal NP-\textit{Completeness} dari \textit{Pac-Man Routing} disimpulkan dengan menggabungkan dua hasil utama berikut.
+\begin{IEEEitemize}
+    \item Masalah \textit{Pac-Man Routing} terbukti berada di dalam kelas NP karena memiliki verifikator deterministik berkompleksitas waktu polinomial $O(n)$ dengan bantuan \textit{certificate} berukuran polinomial.
+    \item Masalah TSP yang merupakan masalah NP-\textit{Complete} klasik~\cite{karp1972} terbukti dapat direduksi secara polinomial ke \textit{Pac-Man Routing} melalui fungsi reduksi $f$ dengan kompleksitas waktu $O(n^2)$.
+\end{IEEEitemize}
+Berdasarkan teorema dasar kompleksitas komputasi~\cite{sipser2012}, jika suatu masalah NP-\textit{Complete} dapat direduksi secara polinomial ke masalah baru yang terbukti berada dalam kelas NP, maka masalah baru tersebut juga merupakan NP-\textit{Complete}. Berdasarkan relasi $\text{TSP} \leq_p \text{Pac-Man Routing}$, disimpulkan bahwa:
+$$\boxed{\textit{Pac-Man Routing} \in \text{NP-Complete.}} \quad \blacksquare$$
+
+\subsection{Program Transformator}
+
+\subsubsection{Detail Algoritma dan Implementasi Program}
+
+Program implementasi reduksi dikembangkan untuk memvalidasi fungsi reduksi $f$ secara langsung. Algoritma utama program bekerja dengan menerima representasi graf TSP dalam bentuk matriks ketetanggaan dan memetakan nilai-nilainya ke dalam matriks labirin Pac-Man berukuran $(2n-1) \times (2n-1)$. 
+
+Struktur data utama yang digunakan untuk merepresentasikan graf masukan dan labirin luaran didefinisikan sebagai tipe data larik dua dimensi dinamis dalam C++ (\texttt{std::vector<std::vector<int>>}). Algoritma reduksi diimplementasikan melalui fungsi \texttt{reduce()} yang ditunjukkan pada Potongan Kode 1.
+
+\begin{lstlisting}[caption={Fungsi Reduksi TSP ke Pac-Man dalam C++}, label={lst:reduce}]
+// Representasi matriks
+using Matrix = std::vector<std::vector<int>>;
+
+Matrix reduce(const Matrix& W) {
+    int n = W.size();
+    int m = 2 * n - 1; // Ukuran labirin
+
+    // Tahap 1: Inisialisasi sel sebagai dinding (-1)
+    Matrix M(m, std::vector<int>(m, -1));
+
+    // Tahap 2: Tempatkan pellet pada diagonal genap
+    for (int i = 0; i < n; i++) {
+        M[2 * i][2 * i] = 1;
+    }
+
+    // Tahap 3: Tempatkan bobot lorong dari matriks TSP
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            if (i != j && W[i][j] != -1) {
+                M[2 * i][2 * j] = W[i][j];
+            }
+        }
+    }
+    return M;
+}
+\end{lstlisting}
+
+Implementasi lengkap dari kode program transformator ini, beserta berkas pengujian dan instruksi eksekusinya, telah diunggah dan disimpan pada Google Drive sebagai referensi algoritma tambahan yang dapat diakses publik melalui tautan: \url{https://drive.google.com/drive/folders/1M08dI2LgVigM-WSWVtyRLiXXutqic4W1?usp=sharing}.
+
+\subsubsection{Spesifikasi Program}
+
+Program transformator diimplementasikan dalam C++. Program membaca matriks ketetanggaan TSP berukuran $n \times n$ dari \textit{file} teks, kemudian menghasilkan matriks labirin $M$ berukuran $(2n-1) \times (2n-1)$ sesuai fungsi $f$. Pengukuran waktu dilakukan menggunakan \texttt{std::chrono::high\_resolution\_clock}. Setiap konfigurasi $N$ diuji sebanyak lima kali dan diambil rata-rata untuk meredam \textit{noise} lingkungan. Graf masukan dibangkitkan acak dengan bobot seragam $w_{ij} \in [1, 1000]$. Pengujian dilakukan pada mesin dengan prosesor Intel Core i5-1135G7, RAM 16 GB.
+
+\subsubsection{Hasil Pengukuran dan Analisis Eksperimen}
+
+Pengukuran waktu eksekusi program transformator dilakukan untuk memverifikasi kesesuaian antara estimasi teoritis kompleksitas waktu reduksi $O(n^2)$ dengan performa riil di lapangan. Hasil pengujian untuk berbagai nilai ukuran masukan $N$ dicantumkan secara lengkap pada Tabel~\ref{tab:eksperimen}.
+
+\begin{table}[h]
+\centering
+\caption{Waktu Eksekusi Program Transformator TSP $\to$ Pac-Man}
+\label{tab:eksperimen}
+\begin{tabular}{|r|r|r|}
+\hline
+\textbf{$N$ (kota)} & \textbf{Ukuran matriks $M$}  & \textbf{Waktu (ms)} \\
+\hline
+10    & $19   \times 19$    & 0.001  \\
+50    & $99   \times 99$    & 0.010  \\
+100   & $199  \times 199$   & 0.055  \\
+200   & $399  \times 399$   & 0.789  \\
+300   & $599  \times 599$   & 1.630  \\
+500   & $999  \times 999$   & 4.298  \\
+750   & $1499 \times 1499$  & 10.259  \\
+1000  & $1999 \times 1999$  & 18.649  \\
+\hline
+\end{tabular}
+\end{table}
+
+Tabel~\ref{tab:eksperimen} menunjukkan pola pertumbuhan waktu eksekusi program transformator yang sejalan dengan prediksi teoritis $O(n^2)$. Guna melakukan verifikasi secara kuantitatif, dilakukan analisis terhadap dua metrik pengukuran berikut.
+
+Analisis nilai rasio antara waktu eksekusi dengan kuadrat ukuran masukan ($T(N)/N^2$) digunakan untuk membuktikan apakah pertumbuhan waktu bersifat kuadratis secara ketat. Apabila kompleksitas waktu berada pada kelas $\Theta(n^2)$, nilai rasio tersebut seharusnya konvergen menuju suatu nilai konstanta tertentu.
+
+\begin{table}[h]
+\centering
+\caption{Verifikasi Kuadratik: Rasio $T(N)/N^2$}
+\label{tab:rasio}
+\begin{tabular}{|r|r|r|}
+\hline
+\textbf{$N$} & \textbf{$T(N)$ (ms)} & \textbf{$T(N)/N^2$ ($\times 10^{-6}$)} \\
+\hline
+10    & 0.001  & 11.944 \\
+50    & 0.010  & 4.090 \\
+100   & 0.055  & 5.501 \\
+200   & 0.789  & 19.715 \\
+300   & 1.630  & 18.111 \\
+500   & 4.298  & 17.192 \\
+750   & 10.259  & 18.239 \\
+1000  & 18.649  & 18.649 \\
+\hline
+\end{tabular}
+\end{table}
+
+Berdasarkan Tabel~\ref{tab:rasio}, terlihat bahwa nilai rasio $T(N)/N^2$ sangat konsisten mendekati konstanta sekitar $18 \times 10^{-6}$ ms untuk semua pengujian dengan ukuran $N \geq 200$. Hal ini memverifikasi secara empiris bahwa program transformator bekerja dengan kompleksitas $\Theta(n^2)$.
+
+Analisis faktor pertumbuhan juga dilakukan dengan mengamati rasio kenaikan waktu ketika ukuran masukan dilipatgandakan. Sebagai contoh, saat nilai $N$ dinaikkan sebesar dua kali lipat dari 500 menjadi 1000, waktu eksekusi program terpantau meningkat dari 4,298 ms menjadi 18,649 ms, yaitu naik sekitar 4,34 kali (mendekati 4 kali lipat). Karakteristik kenaikan empat kali lipat ini merupakan indikator khas dari fungsi kompleksitas kuadratis $O(n^2)$ karena relasi kuadratis $(2N)^2 / N^2 = 4$.
+
+Hasil validasi empiris ini secara keseluruhan konsisten dengan analisis teoritis yang telah dipaparkan sebelumnya dan memperkuat bukti bahwa reduksi $\text{TSP} \leq_p \text{Pac-Man Routing}$ dapat diselesaikan secara efisien dalam waktu polinomial. Perlu dicatat bahwa fungsi dari program transformator ini bukanlah memecahkan solusi optimal dari TSP atau Pac-Man Routing, melainkan hanya melakukan konstruksi pemetaan masukan dari satu masalah ke masalah lainnya.

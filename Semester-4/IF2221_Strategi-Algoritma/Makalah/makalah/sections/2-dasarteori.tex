@@ -1,0 +1,149 @@
+\section{Dasar Teori}
+
+\subsection{Kompleksitas Algoritma}
+
+Kompleksitas algoritma adalah ukuran sumber daya komputasi---terutama waktu dan
+ruang memori---yang dibutuhkan oleh suatu algoritma sebagai fungsi dari ukuran
+masukan $n$. Kompleksitas waktu dinyatakan dalam notasi asimptotik: $O(f(n))$
+mendeskripsikan batas atas pertumbuhan waktu, $\Omega(f(n))$ batas bawah, dan
+$\Theta(f(n))$ batas ketat \cite{cormen2009}.
+
+Secara umum, algoritma dibedakan berdasarkan kelas kompleksitasnya menjadi algoritma polinomial yang membutuhkan waktu $O(n^k)$ untuk suatu konstanta $k$ dan dianggap efisien serta traktabel secara komputasi, dan algoritma eksponensial yang membutuhkan waktu $O(2^n)$ atau lebih lambat sehingga dianggap tidak traktabel untuk masukan berukuran besar.
+
+Garis batas antara dua kategori ini menjadi dasar klasifikasi masalah dalam
+teori kompleksitas komputasi. Untuk masalah keputusan (masalah dengan jawaban
+``Ya'' atau ``Tidak''), klasifikasi tersebut diformalisasi melalui kelas
+kompleksitas P, NP, dan NP-\textit{Complete}.
+
+\subsection{Kelas P, NP, dan NP-\textit{Complete}}
+
+\textbf{Kelas P} adalah himpunan masalah keputusan yang dapat \emph{diselesaikan}
+oleh mesin Turing deterministik dalam waktu polinomial terhadap ukuran masukan.
+Contoh: pengurutan (\textit{sorting}), pencarian jalur terpendek (Dijkstra), dan
+uji bilangan prima (AKS).
+
+\textbf{Kelas NP} (\textit{Nondeterministic Polynomial}) adalah himpunan masalah
+keputusan yang jawabannya---jika ``Ya''---dapat \emph{diverifikasi} dalam waktu
+polinomial menggunakan \textit{certificate} yang diberikan \cite{sipser2012}.
+Secara formal, masalah $L \in \text{NP}$ jika dan hanya jika terdapat \textit{verifier}
+deterministik $V$ dan polinom $p$ sehingga:
+$$
+x \in L \iff \exists\, c,\; |c| \leq p(|x|) \text{ dan } V(x, c) = 1.
+$$
+Jelas bahwa $\text{P} \subseteq \text{NP}$; pertanyaan apakah P $=$ NP atau
+P $\neq$ NP masih merupakan masalah terbuka terpenting dalam ilmu komputer.
+
+\textbf{Kelas NP-\textit{hard}} adalah himpunan masalah yang setidaknya sama
+sulitnya dengan masalah tersulit dalam NP. Sebuah masalah $B$ bersifat
+NP-\textit{hard} jika setiap masalah $A \in \text{NP}$ dapat direduksi ke $B$
+dalam waktu polinomial ($A \leq_p B$).
+
+\textbf{Kelas NP-\textit{Complete}} adalah irisan antara NP dan NP-\textit{hard}.
+Masalah $B$ bersifat NP-\textit{Complete} jika: (1) $B \in \text{NP}$, dan
+(2) terdapat masalah NP-\textit{Complete} $A$ dengan $A \leq_p B$.
+Masalah NP-\textit{Complete} pertama dibuktikan oleh Cook (1971) adalah
+\textit{Boolean Satisfiability} (SAT) \cite{cook1971}.
+
+\subsection{\textit{Traveling Salesperson Problem} (TSP)}
+
+\textit{Traveling Salesperson Problem} (TSP) dalam versi keputusan didefinisikan
+sebagai berikut. Diberikan graf berbobot lengkap $G = (V, E, w)$ dengan
+$n = |V|$ kota dan $w : E \to \mathbb{Z}^+$ fungsi bobot, serta bilangan bulat
+positif $k$; apakah terdapat siklus Hamiltonan pada $G$ dengan total bobot
+$\leq k$?
+
+Representasi standar TSP menggunakan matriks ketetanggaan berbobot $W \in
+\mathbb{Z}^{n \times n}$:
+$$
+W = \begin{bmatrix}
+w_{11} & w_{12} & \cdots & w_{1n} \\
+w_{21} & w_{22} & \cdots & w_{2n} \\
+\vdots & \vdots & \ddots & \vdots \\
+w_{n1} & w_{n2} & \cdots & w_{nn}
+\end{bmatrix}
+$$
+di mana $w_{ij}$ adalah biaya perjalanan dari kota $i$ ke kota $j$, dan
+$w_{ii} = \infty$ (tidak ada \textit{self-loop}). TSP dibuktikan
+NP-\textit{Complete} oleh Karp (1972) melalui reduksi dari
+\textit{Hamiltonian Cycle} \cite{karp1972}.
+
+\subsection{Permainan Pac-Man}
+
+Pac-Man adalah permainan video \textit{arcade} yang dikembangkan oleh Namco dan
+dirilis pada tahun 1980 \cite{gott2011}. Dalam permainan ini, pemain
+mengendalikan karakter Pac-Man di dalam sebuah labirin dua dimensi. Tujuan utama
+permainan adalah mengumpulkan seluruh titik (\textit{pellet}) yang tersebar di
+sepanjang lorong labirin sembari menghindari empat musuh hantu (Blinky, Pinky,
+Inky, dan Clyde).
+
+Labirin Pac-Man secara komputasi dapat direpresentasikan sebagai graf tak berarah
+berbobot $G_L = (V_L, E_L, w_L)$, di mana:
+\begin{IEEEitemize}
+    \item $V_L$ adalah himpunan sel lorong yang dapat dilalui,
+    \item $E_L$ adalah himpunan pasang sel yang terhubung langsung (berdampingan),
+    \item $w_L(e)$ adalah biaya perpindahan melewati tepi $e \in E_L$.
+\end{IEEEitemize}
+
+Dari sudut pandang teori graf, Pac-Man harus menemukan suatu \textit{walk} pada
+$G_L$ yang melewati setiap \textit{pellet} setidaknya satu kali dengan biaya
+total minimum---masalah yang dalam kasus \textit{pellet} tersebar mengikuti
+struktur siklus Hamiltonan berbobot minimum.
+
+\subsection{\textit{Pac-Man Routing} sebagai Masalah Keputusan}
+
+\textit{Pac-Man Routing} diformulasikan sebagai masalah keputusan berikut.
+Diberikan:
+\begin{IEEEitemize}
+    \item Matriks labirin $M \in \mathbb{Z}^{m \times m}$,
+    \item Himpunan posisi \textit{pellet} $P \subseteq \{(i,j) \mid M[i][j] = 1\}$,
+    \item Posisi awal $s \in P$,
+    \item Batas total bobot $k \in \mathbb{Z}^+$;
+\end{IEEEitemize}
+apakah terdapat rute bagi Pac-Man yang memulai dari $s$, mengunjungi setiap
+\textit{pellet} dalam $P$ tepat satu kali, dan kembali ke $s$, dengan total
+bobot perpindahan $\leq k$?
+
+Matriks $M$ mengkodekan struktur labirin sebagai berikut:
+$$
+M[i][j] = \begin{cases}
+1         & \text{sel \textit{pellet} (wajib dikunjungi)} \\
+w > 0     & \text{bobot lorong antar dua sel} \\
+-1        & \text{dinding (tidak dapat dilewati)}
+\end{cases}
+$$
+
+Korespondensi antara TSP dan Pac-Man Routing dapat dilihat pada
+Tabel~\ref{tab:pemetaan}.
+
+\begin{table}[h]
+\centering
+\caption{Pemetaan Komponen TSP ke Pac-Man Routing}
+\label{tab:pemetaan}
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Komponen TSP}       & \textbf{Komponen Pac-Man Routing}         \\
+\hline
+Kota $v_i \in V$            & Posisi \textit{pellet} $p_i \in P$        \\
+Tepi $(v_i, v_j) \in E$     & Lorong antara $p_i$ dan $p_j$             \\
+Bobot tepi $w_{ij}$         & Bobot lorong $M[2i][2j]$                  \\
+Siklus Hamiltonan           & Rute kunjungan semua \textit{pellet}      \\
+Batas bobot $k$             & Batas total bobot $k'$                    \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Reduksi Polinomial}
+
+Reduksi polinomial (\textit{polynomial-time many-one reduction}) $A \leq_p B$
+adalah suatu fungsi $f$ yang dapat dihitung dalam waktu polinomial terhadap
+ukuran masukan, sehingga untuk setiap instans $x$:
+$$
+x \in A \iff f(x) \in B.
+$$
+Sifat ini menjamin: (1) jika $B$ dapat diselesaikan dalam waktu polinomial,
+maka $A$ juga dapat; dan (2) jika $A$ diketahui NP-\textit{hard}, maka $B$
+juga NP-\textit{hard} \cite{sipser2012}. Validitas sebuah reduksi bergantung pada dua syarat utama berikut.
+\begin{IEEEitemize}
+    \item Syarat polinomialitas menyatakan bahwa fungsi reduksi $f$ harus dapat dihitung dalam waktu polinomial $O(n^k)$ untuk suatu konstanta $k$.
+    \item Syarat kebenaran (\textit{correctness}) menyatakan bahwa jawaban ``Ya'' pada instans masalah $A$ harus berkorespondensi secara tepat dengan jawaban ``Ya'' pada instans hasil pemetaan $B$, begitu pula sebaliknya.
+\end{IEEEitemize}

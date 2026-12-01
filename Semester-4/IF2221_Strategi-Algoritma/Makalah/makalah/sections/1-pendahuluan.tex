@@ -1,0 +1,25 @@
+\section{Pendahuluan}
+
+Teori kompleksitas komputasi menyediakan kerangka matematis untuk mengklasifikasikan
+masalah berdasarkan sumber daya komputasi---utamanya waktu dan memori---yang dibutuhkan
+untuk menyelesaikannya. Salah satu pencapaian terpenting dari teori ini adalah
+identifikasi kelas NP-\textit{Complete} (himpunan masalah yang secara bersamaan berada
+dalam NP dan NP-\textit{hard}). Pembuktian bahwa suatu masalah bersifat NP-\textit{Complete}
+memiliki implikasi besar: jika sebuah algoritma polinomial ditemukan untuk salah satu
+masalah dalam kelas ini, maka seluruh masalah dalam NP dapat diselesaikan dalam waktu
+polinomial, yang berarti P $=$ NP \cite{sipser2012}.
+
+\textit{Traveling Salesperson Problem} (TSP) adalah salah satu masalah NP-\textit{Complete}
+paling terkenal dan telah dipelajari secara luas sejak dekade 1970-an \cite{karp1972}.
+Secara intuitif, TSP menanyakan apakah seorang salesman dapat mengunjungi seluruh kota
+tepat sekali dan kembali ke kota asal dengan total jarak tidak melebihi batas tertentu.
+Masalah ini muncul dalam berbagai aplikasi nyata, mulai dari perencanaan rute logistik
+hingga penjadwalan produksi.
+
+Di sisi lain, permainan video Pac-Man yang diciptakan oleh Namco pada tahun 1980
+menghadirkan tantangan rute yang secara struktural sangat menyerupai TSP: karakter
+Pac-Man harus mengumpulkan seluruh \textit{pellet} di dalam labirin dengan rute
+seefisien mungkin sambil menghindari musuh. Kesamaan struktural ini membuka
+peluang untuk mengonstruksi reduksi polinomial dari TSP ke \textit{Pac-Man Routing},
+sebuah formalisasi masalah rute Pac-Man sebagai masalah keputusan.
+

@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipe Slide Tugas Besar IF2120 (v2)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="data.js"></script>
+<style>
+  :root {
+    --navy: #14284B; --navy-deep: #0B1830; --blue: #2F5D94; --sky: #9DC9EC; --pale: #CFE3F5;
+    --yellow: #F2B84B; --amber: #C18A44;
+    --glass: rgba(255,255,255,0.065); --glass-edge: rgba(255,255,255,0.15); --rule: rgba(157,201,236,0.22);
+    --r-lg: 32px; --r-md: 22px; --r-sm: 14px;
+    --display: "Sora", system-ui, sans-serif; --body: "Plus Jakarta Sans", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: #060d1c; scrollbar-color: var(--blue) #060d1c; }
+  body { font-family: var(--body); color: var(--pale); padding: 32px 0 64px; }
+  ::selection { background: var(--yellow); color: var(--navy-deep); }
+  ::-webkit-scrollbar { width: 12px; } ::-webkit-scrollbar-track { background: #060d1c; } ::-webkit-scrollbar-thumb { background: var(--blue); border-radius: 8px; }
+  :focus-visible { outline: 3px solid var(--yellow); outline-offset: 4px; }
+
+  .deck { display: flex; flex-direction: column; align-items: center; gap: 32px; }
+  .frame { width: calc(1920px * var(--s, 0.5)); height: calc(1080px * var(--s, 0.5)); position: relative; flex: none; border-radius: calc(28px * var(--s, 0.5)); overflow: hidden; }
+  .slide { width: 1920px; height: 1080px; position: absolute; left: 0; top: 0; transform: scale(var(--s, 0.5)); transform-origin: top left;
+    background: linear-gradient(155deg, #172f58 0%, var(--navy) 45%, var(--navy-deep) 100%); overflow: hidden; padding: 166px 96px 124px; font-variant-numeric: tabular-nums; }
+  .slide .blob { position: absolute; border-radius: 50%; filter: blur(150px); pointer-events: none; z-index: 0; }
+  .slide .b1 { width: 760px; height: 760px; background: #2F5D94; opacity: .5; right: -180px; top: -260px; }
+  .slide .b2 { width: 620px; height: 620px; background: #F2B84B; opacity: .12; left: -220px; bottom: -280px; }
+  .slide > *:not(.blob) { position: relative; z-index: 1; }
+  .pg { position: absolute !important; right: 96px; top: 56px; padding: 8px 20px; border-radius: 999px; background: var(--glass); border: 1px solid var(--glass-edge); font-size: 24px; font-weight: 600; color: var(--sky); }
+
+  b.k { color: var(--yellow); font-weight: 800; }
+  .glass { background: var(--glass); border: 1px solid var(--glass-edge); border-radius: var(--r-lg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 28px 70px rgba(3,9,22,0.38), inset 0 1px 0 rgba(255,255,255,0.1); }
+  h2 { font-family: var(--display); font-weight: 800; letter-spacing: -0.025em; color: #fff; text-wrap: balance; line-height: 1.12; font-size: 56px; max-width: 1500px; }
+  .lab { font-size: 24px; font-weight: 700; color: var(--sky); letter-spacing: 0.01em; margin-bottom: 10px; display: flex; align-items: center; gap: 14px; }
+  .lab::before { content: ""; width: 14px; height: 14px; border-radius: 5px; background: var(--yellow); }
+  p, li { font-size: 31px; line-height: 1.45; color: var(--pale); }
+  sup { font-size: .6em; line-height: 0; }
+  .katex { font-size: 1.08em; color: #fff; }
+  .katex-display { margin: 0.5em 0; }
+
+
+  .hd { position: absolute !important; left: 96px; right: 96px; top: 32px; height: 112px; display: flex; align-items: center; gap: 28px; padding: 0 28px 0 24px; border-radius: 30px; }
+  .hd .tag { flex: none; height: 56px; padding: 0 26px; display: inline-flex; align-items: center; border-radius: 999px; background: var(--yellow); color: var(--navy-deep); font-weight: 800; font-size: 28px; }
+  .hd .ttl { flex: 1; font-family: var(--display); font-weight: 700; font-size: 38px; line-height: 1.15; letter-spacing: -0.015em; color: #fff; text-wrap: balance; }
+  .hd .hlogo { flex: none; width: 68px; height: 68px; padding: 7px; border-radius: 20px; background: rgba(255,255,255,0.94); }
+  .hd .pgn { flex: none; padding: 8px 20px; border-radius: 999px; background: rgba(255,255,255,0.08); border: 1px solid var(--glass-edge); font-size: 24px; font-weight: 600; color: var(--sky); }
+  .ft { position: absolute !important; left: 96px; right: 96px; bottom: 28px; height: 84px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 14px; border-radius: 999px; }
+  .ft .tab { flex: 1 1 auto; text-align: center; height: 58px; padding: 0 22px; display: grid; place-items: center; border-radius: 999px; font-size: 24px; font-weight: 600; color: var(--sky); white-space: nowrap; }
+  .ft .tab.on { background: #fff; color: var(--navy-deep); font-weight: 800; box-shadow: 0 10px 28px rgba(3,9,22,0.35); }
+  .slide > h2 { display: none; }
+  .chips { display: flex; gap: 16px; align-items: center; margin-bottom: 22px; }
+  .chip { display: inline-flex; align-items: center; height: 56px; padding: 0 28px; border-radius: 999px; font-size: 28px; font-weight: 700; }
+  .chip.y { background: var(--yellow); color: var(--navy-deep); font-weight: 800; }
+  .chip.g { background: var(--glass); border: 1px solid var(--glass-edge); color: #fff; }
+
+  /* cover */
+  .cover { padding: 0; }
+  .cover .logo { position: absolute; right: 96px; top: 72px; width: 176px; height: 176px; border-radius: 40px; background: rgba(255,255,255,0.94); display: grid; place-items: center; box-shadow: 0 28px 70px rgba(3,9,22,.4); }
+  .cover .logo img { width: 136px; height: 136px; }
+  .cover .course { position: absolute; left: 96px; top: 96px; height: 56px; padding: 0 28px; display: inline-flex; align-items: center; font-size: 28px; font-weight: 600; color: #fff; border-radius: 999px; background: var(--glass); border: 1px solid var(--glass-edge); backdrop-filter: blur(20px); }
+  .cover h1 { position: absolute; left: 88px; top: 270px; font-family: var(--display); font-weight: 800; font-size: 232px; line-height: 1; letter-spacing: -0.04em; color: var(--yellow); }
+  .cover .sub { position: absolute; left: 96px; top: 560px; width: 1180px; font-family: var(--display); font-weight: 600; font-size: 50px; line-height: 1.25; color: #fff; letter-spacing: -0.01em; }
+  .cover .who { position: absolute; left: 96px; bottom: 72px; display: flex; align-items: center; gap: 28px; padding: 22px 48px 22px 22px; border-radius: 999px; }
+  .cover .who img { width: 150px; height: 150px; border-radius: 50%; display: block; }
+  .cover .nm { font-family: var(--display); font-weight: 700; font-size: 42px; color: #fff; }
+  .cover .nim { font-size: 30px; font-weight: 600; color: var(--sky); margin-top: 4px; }
+  .cover .grp { position: absolute; right: 96px; bottom: 96px; height: 76px; padding: 0 40px; display: inline-flex; align-items: center; border-radius: 999px; background: var(--yellow); color: var(--navy-deep); font-weight: 800; font-size: 38px; }
+
+  /* ledger */
+  .ledger { margin-top: 0; padding: 14px 44px; }
+  .ledger .row { display: grid; grid-template-columns: 110px 1fr 280px 340px; align-items: center; height: 88px; border-bottom: 1px solid var(--rule); font-size: 32px; }
+  .ledger .row:last-child { border-bottom: 0; }
+  .ledger .id { font-family: var(--display); font-weight: 800; color: var(--yellow); }
+  .ledger .claim { color: #fff; }
+  .ledger .dec { justify-self: start; padding: 6px 22px; border-radius: 999px; font-weight: 800; background: rgba(242,184,75,0.16); color: var(--yellow); font-size: 28px; }
+  .ledger .dec.no { background: var(--glass); color: var(--sky); font-weight: 600; border: 1px solid var(--glass-edge); }
+  .ledger .p { text-align: right; }
+
+  /* 3 columns */
+  .tri { margin-top: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  .tri .glass { padding: 48px 44px; min-height: 560px; }
+  .tri h3 { font-family: var(--display); font-weight: 700; font-size: 42px; color: var(--yellow); margin-bottom: 22px; }
+  .tri p { font-size: 34px; line-height: 1.45; }
+
+  /* slide A */
+  .qcard { padding: 22px 38px 24px; }
+  .qcard .q { font-size: 27px; line-height: 1.42; color: #fff; font-weight: 500; }
+  .grid3 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 22px; margin-top: 22px; }
+  .grid3 .kode { grid-column: 1 / -1; }
+  .grid3 .glass { padding: 20px 32px 20px; overflow: hidden; }
+  .grid3 ul { list-style: none; }
+  .grid3 li { font-size: 26px; line-height: 1.34; padding-left: 28px; position: relative; margin-bottom: 12px; }
+  .grid3 li::before { content: ""; position: absolute; left: 0; top: 14px; width: 11px; height: 11px; border-radius: 4px; background: var(--yellow); }
+  .grid3 .math { font-size: 30px; } .grid3 .math .katex-display { margin: 0.3em 0; }
+  .code { background: rgba(6,13,28,0.78); border-radius: var(--r-md); border: 1px solid var(--glass-edge); padding: 14px 26px; font-family: var(--mono); font-size: 21px; line-height: 1.36; color: #e6f0fb; white-space: pre; overflow: hidden; }
+  .code .kw { color: #F2B84B; font-weight: 700; } .code .fn { color: #9DC9EC; } .code .nm { color: #ffb4a2; } .code .st { color: #9be7c4; } .code .cm { color: #7b93b4; }
+
+  /* slide B */
+  .bgrid { display: grid; grid-template-columns: 1fr 660px; gap: 28px; margin-top: 0; }
+  .steps { padding: 30px 40px; }
+  .steps .s { display: grid; grid-template-columns: 68px 1fr; align-items: center; padding: 17px 0; border-bottom: 1px solid var(--rule); font-size: 33px; line-height: 1.35; color: #fff; }
+  .steps .s:last-child { border-bottom: 0; }
+  .steps .n { width: 44px; height: 44px; border-radius: 14px; background: rgba(242,184,75,0.18); color: var(--yellow); display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 25px; }
+  .steps .s .k2 { color: var(--yellow); font-weight: 800; }
+  .ans { padding: 26px 34px; }
+  .ans .verdict { font-family: var(--display); font-weight: 800; font-size: 46px; letter-spacing: -0.02em; color: var(--yellow); line-height: 1.1; }
+  .ans p { font-size: 26px; margin-top: 10px; line-height: 1.35; }
+  .ans .st { margin-top: 14px; display: grid; grid-template-columns: auto 1fr; gap: 6px 20px; font-size: 25px; color: var(--sky); align-items: baseline; }
+  .ans .st b { color: #fff; font-weight: 700; }
+  .plotc { padding: 18px 28px 18px; margin-top: 24px; }
+  .plotc svg { width: 100%; height: auto; display: block; }
+  .plotc .cap { font-size: 25px; line-height: 1.3; margin-top: 4px; }
+  .plotc .cap b { color: #fff; }
+  .col-r { display: flex; flex-direction: column; }
+
+  .tbl { padding: 28px 40px; }
+  .tbl table { width: 100%; border-collapse: collapse; font-size: 28px; }
+  .tbl th { text-align: right; color: var(--sky); font-weight: 600; font-size: 24px; padding: 10px 14px; }
+  .tbl th:first-child, .tbl td:first-child { text-align: left; }
+  .tbl td { text-align: right; padding: 13px 14px; border-top: 1px solid var(--rule); color: #fff; }
+  .tbl td.hi { color: var(--yellow); font-weight: 800; }
+  .barc { padding: 30px 40px; }
+  .bars { display: grid; row-gap: 20px; align-content: start; }
+  .bars .r { display: grid; align-items: center; column-gap: 22px; font-size: 29px; }
+  .bars .head { color: var(--sky); font-size: 24px; font-weight: 600; }
+  .bars .track { height: 32px; background: rgba(255,255,255,0.05); border-radius: 999px; overflow: hidden; }
+  .bars .fill { height: 100%; border-radius: 999px; background: var(--blue); }
+  .bars .fill.hi { background: var(--yellow); }
+  .bars .val { text-align: right; font-weight: 800; color: #fff; } .bars .val.hi { color: var(--yellow); }
+  .bars .num { text-align: right; color: var(--sky); }
+  .side { padding: 36px 40px; }
+  .side .decision { font-family: var(--display); font-weight: 800; font-size: 44px; color: #fff; line-height: 1.15; margin-bottom: 18px; letter-spacing: -0.02em; }
+  .side p { font-size: 30px; } .side p + p { margin-top: 22px; }
+  .hists { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 0; }
+  .hists .glass { padding: 30px 32px 28px; }
+  .hists svg { width: 100%; height: auto; display: block; }
+  .hists .cap { font-size: 28px; margin-top: 14px; line-height: 1.35; } .hists .cap b { color: #fff; }
+  .catrow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 28px; }
+  .catrow .glass { padding: 24px 34px; font-size: 28px; color: var(--pale); }
+  .catrow b { color: var(--yellow); font-weight: 800; }
+  .bsplit { display: grid; grid-template-columns: 1fr 560px; gap: 28px; margin-top: 0; }
+
+  .conc { margin-top: 0; display: grid; grid-template-columns: 1fr 640px; gap: 32px; }
+  .conc .rows { padding: 14px 44px; }
+  .conc .rows div { padding: 30px 0; border-bottom: 1px solid var(--rule); font-size: 36px; line-height: 1.3; color: #fff; }
+  .conc .rows div:last-child { border-bottom: 0; }
+  .conc .lim { padding: 40px 44px; }
+  .conc .lim h3 { font-family: var(--display); font-weight: 700; font-size: 42px; color: var(--yellow); margin-bottom: 18px; }
+  .conc .lim p { font-size: 32px; } .conc .lim p + p { margin-top: 24px; }
+</style>
+</head>
+<body>
+<main class="deck" id="deck"></main>
+<script>
+const D = window.DATA;
+const TOTAL = 28;
+const hl = (s) => s.replace(/\{\{(.*?)\}\}/g, '<b class="k">$1</b>');
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const idn = (v, d) => v.toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+function codeHtml(src) {
+  const re = /(#.*$)|("[^"\n]*")|\b(def|return|for|in|if|else|import|from)\b|\b(\d+(?:\.\d+)?)\b/gm;
+  return esc(src).replace(re, (m, cm, st, kw, nm) => cm ? `<span class="cm">${cm}</span>` : st ? `<span class="st">${st}</span>` : kw ? `<span class="kw">${kw}</span>` : `<span class="nm">${nm}</span>`);
+}
+
+const SECS = ['Statistik Deskriptif', 'Outlier', 'Histogram dan Bar Chart', 'Bentuk Distribusi', 'Hipotesis Satu Sampel', 'Hipotesis Dua Sampel'];
+function meta(n) {
+  if (n === 2) return { tag: 'Ringkasan', sec: -1 };
+  if (n === 3) return { tag: 'Data', sec: -1 };
+  if (n >= 4 && n <= 11) { const i = Math.floor((n - 4) / 2); return { tag: 'Soal ' + (i + 1), sec: i }; }
+  if (n >= 12 && n <= 27) { const i = Math.floor((n - 12) / 2); return { tag: TESTS[i].tag, sec: i < 4 ? 4 : 5 }; }
+  return { tag: 'Penutup', sec: -1 };
+}
+function wrap(n, cls, inner) {
+  let head = '', foot = '';
+  if (cls !== 'cover') {
+    const m = inner.match(/<h2>([\s\S]*?)<\/h2>/);
+    const title = m ? m[1] : '';
+    if (m) inner = inner.replace(m[0], '');
+    const mt = meta(n);
+    head = `<header class="hd glass"><span class="tag">${mt.tag}</span><div class="ttl">${title}</div><img class="hlogo" src="aset/logo_itb.png" alt="Logo ITB"><span class="pgn">${n} / ${TOTAL}</span></header>`;
+    foot = `<nav class="ft glass" aria-label="Bagian laporan">${SECS.map((t, i) => `<span class="tab ${mt.sec === i ? 'on' : ''}">${t}</span>`).join('')}</nav>`;
+  }
+  return `<section class="slide ${cls || ''}" aria-label="Slide ${n}"><div class="blob b1"></div><div class="blob b2"></div>${head}${inner}${foot}</section>`;
+}
+
+/* ---------- charts ---------- */
+function ciPlot(o) {
+  const W = 640, H = 300, padL = 36, padR = 36, axisY = 232;
+  const x = (v) => padL + ((v - o.min) / (o.max - o.min)) * (W - padL - padR);
+  let ticks = '';
+  for (const t of o.ticks) {
+    ticks += `<line x1="${x(t.v)}" y1="${axisY}" x2="${x(t.v)}" y2="${axisY + 8}" stroke="#9DC9EC" stroke-width="2"/><text x="${x(t.v)}" y="${axisY + 36}" text-anchor="middle" font-size="22" fill="#9DC9EC">${t.l}</text>`;
+  }
+  const lab = (px, txt, a) => `<text x="${px}" y="150" text-anchor="${a}" font-size="26" font-weight="800" fill="#F2B84B" stroke="#1b2f55" stroke-width="8" paint-order="stroke">${txt}</text>`;
+  const ha = x(o.h0) < 150 ? 'start' : (x(o.h0) > W - 150 ? 'end' : 'middle');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.alt}">
+    <line x1="${padL}" y1="${axisY}" x2="${W - padR}" y2="${axisY}" stroke="#2F5D94" stroke-width="3"/>${ticks}
+    <line x1="${x(o.h0)}" y1="62" x2="${x(o.h0)}" y2="${axisY}" stroke="#C18A44" stroke-width="4" stroke-dasharray="10 8"/>
+    <text x="${x(o.h0)}" y="40" text-anchor="${ha}" font-size="26" font-weight="800" fill="#E8B777">${o.h0l}</text>
+    <rect x="${x(o.lo)}" y="176" width="${x(o.hi) - x(o.lo)}" height="30" rx="15" fill="#F2B84B"/>
+    <circle cx="${x(o.est)}" cy="191" r="19" fill="#fff" stroke="#1b2f55" stroke-width="5"/>
+    ${lab(x(o.lo), o.lol, 'end')}${lab(x(o.hi), o.hil, 'start')}</svg>`;
+}
+
+function barRows(rows, cfg) {
+  let h = '<div class="bars">';
+  if (cfg.head) h += `<div class="r head" style="grid-template-columns:${cfg.cols}">` + cfg.head.map((t, i) => `<div class="${i === 0 ? '' : 'num'}">${t}</div>`).join('') + '</div>';
+  for (const r of rows) {
+    const w = Math.max(0.5, (r.v / cfg.max) * 100);
+    h += `<div class="r" style="grid-template-columns:${cfg.cols}"><div>${r.l}</div>${(r.extra || []).map((e) => `<div class="num">${e}</div>`).join('')}<div class="track"><div class="fill ${r.hi ? 'hi' : ''}" style="width:${w}%"></div></div><div class="val ${r.hi ? 'hi' : ''}">${r.t}</div></div>`;
+  }
+  return h + '</div>';
+}
+
+function hist(counts, peaks) {
+  const W = 520, H = 330, base = 312, max = Math.max(...counts), gap = 5;
+  const bw = (W - gap * (counts.length - 1)) / counts.length;
+  let bars = '';
+  counts.forEach((c, i) => {
+    const bh = Math.max(c === 0 ? 0 : 3, (c / max) * (base - 14));
+    bars += `<rect x="${i * (bw + gap)}" y="${base - bh}" width="${bw}" height="${bh}" fill="${peaks.includes(i) ? '#F2B84B' : '#2F5D94'}" rx="6"/>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Histogram ${counts.length} interval"><line x1="0" y1="${base}" x2="${W}" y2="${base}" stroke="#2F5D94" stroke-width="3"/>${bars}</svg>`;
+}
+
+/* ---------- slide A: soal + pendekatan + rumus + kode ---------- */
+function slideA(n, tag, topic, question, approach, formula, code) {
+  return wrap(n, '', `
+    <h2>${topic}</h2>
+    <div class="glass qcard"><div class="lab">Soal</div><p class="q">${esc(question)}</p></div>
+    <div class="grid3">
+      <div class="glass"><div class="lab">Pendekatan</div><ul>${approach.map((a) => `<li>${hl(a)}</li>`).join('')}</ul></div>
+      <div class="glass"><div class="lab">Rumus</div><div class="math">${formula}</div></div>
+      <div class="glass kode"><div class="lab">Kode</div><div class="code">${codeHtml(code)}</div></div>
+    </div>`);
+}
+
+/* ---------- slide B variants ---------- */
+function slideBTest(n, t) {
+  const steps = t.steps.map((s, i) => `<div class="s"><div class="n">${i + 1}</div><div>${s}</div></div>`).join('');
+  return wrap(n, '', `
+    <h2>${hl(t.title)}</h2>
+    <div class="bgrid">
+      <div class="glass steps">${steps}</div>
+      <div class="col-r">
+        <div class="glass ans"><div class="verdict">${t.verdict}</div><p>${hl(t.concl)}</p>
+          <div class="st"><span>Nilai-P</span><b>${t.p}</b><span>Efek ukuran</span><b>${t.effect}</b><span>Selang 95%</span><b>${t.ci}</b></div></div>
+        <div class="glass plotc">${ciPlot(t.plot)}<p class="cap">${hl(t.cap)}</p></div>
+      </div>
+    </div>`);
+}
+
+function slideB1(n) {
+  let rows = '';
+  for (const r of D.desc) {
+    const big = Math.abs(r.skew) > 4;
+    rows += `<tr><td>${r.col}</td><td>${idn(r.mean, 2)}</td><td>${idn(r.median, 2)}</td><td>${idn(r.std, 2)}</td><td>${idn(r.iqr, 2)}</td><td class="${big ? 'hi' : ''}">${idn(r.skew, 2)}</td><td class="${Math.abs(r.kurt) > 30 ? 'hi' : ''}">${idn(r.kurt, 2)}</td></tr>`;
+  }
+  return wrap(n, '', `<h2>${hl('Rata-rata melampaui median pada {{10 dari 10}} kolom numerik')}</h2>
+    <div class="bsplit" style="grid-template-columns:1fr 480px">
+      <div class="glass tbl"><table><thead><tr><th>Kolom</th><th>Rata-rata</th><th>Median</th><th>Std</th><th>IQR</th><th>Skewness</th><th>Ex. kurtosis</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="glass side"><div class="decision">${hl('Garam paling {{ekstrem}}')}</div><p>${hl('Skewness {{18,16}} dan excess kurtosis {{652,40}}: sedikit produk sangat asin menarik ekor kanan.')}</p><p>Modus, rentang, min, maks, dan kuartil lengkap ada di notebook. Hasil fungsi sendiri sama dengan pustaka.</p></div>
+    </div>`);
+}
+
+function slideB2(n) {
+  const d = [['saturated_fat', 559, 11.75], ['sugars', 475, 9.98], ['fiber', 266, 5.59], ['fat', 257, 5.40], ['proteins', 224, 4.71], ['salt', 166, 3.49], ['additives_count', 166, 3.49], ['energy', 35, 0.74], ['nutrition_score', 1, 0.02], ['carbohydrates', 0, 0]];
+  const rows = d.map((r, i) => ({ l: r[0], extra: [String(r[1])], v: r[2], t: idn(r[2], 2) + '%', hi: i < 2 }));
+  return wrap(n, '', `<h2>${hl('Outlier ada di sisi atas, tetapi {{bukan kesalahan data}}')}</h2>
+    <div class="bsplit" style="grid-template-columns:1fr 560px">
+      <div class="glass barc">${barRows(rows, { max: 11.75, cols: '290px 80px 1fr 130px', head: ['Kolom', 'Jumlah', 'Persentase', ''] })}</div>
+      <div class="glass side"><div class="decision">${hl('Keputusan: {{data tidak diubah}}')}</div><p>Semua outlier ada di sisi atas dan menumpuk rapat, tanda sebaran miring ke kanan.</p><p>Pemeriksaan kewajaran: tidak ada nilai mustahil. Menghapus outlier membuang produk sah dan menggeser rata-rata.</p></div>
+    </div>`);
+}
+
+function slideB3(n) {
+  const H = window.HIST;
+  return wrap(n, '', `<h2>${hl('Frekuensi tertinggi menumpuk di {{interval pertama}}')}</h2>
+    <div class="hists">
+      <div class="glass">${hist(H.fat.cnt, [0])}<p class="cap"><b>fat</b>: ${hl('{{58,4%}} produk di [0; 7,14)')}</p></div>
+      <div class="glass">${hist(H.salt.cnt, [0])}<p class="cap"><b>salt</b>: ${hl('{{98,5%}} produk di [0; 4,07)')}</p></div>
+      <div class="glass">${hist(H.nutrition_score.cnt, [4, 7])}<p class="cap"><b>nutrition_score</b>: tertinggi di [0,71; 4,14), ${hl('{{858}}')} produk</p></div>
+    </div>
+    <div class="catrow">
+      <div class="glass">food_group: <b>Sugary snacks</b>, 816 produk (17,15%)</div>
+      <div class="glass">nutri_score: <b>A</b>, 1.161 produk (24,40%)</div>
+      <div class="glass">palm_oil: <b>No</b>, 4.402 produk (92,52%)</div>
+    </div>`);
+}
+
+function slideB4(n) {
+  const sorted = [...D.desc].sort((a, b) => b.skew - a.skew);
+  const rows = sorted.map((r, i) => ({ l: r.col, v: r.skew, t: idn(r.skew, 2), hi: i < 3 }));
+  return wrap(n, '', `<h2>${hl('Sembilan dari sepuluh kolom {{miring ke kanan}}, tidak ada yang {{normal}}')}</h2>
+    <div class="bsplit" style="grid-template-columns:1fr 600px">
+      <div class="glass barc">${barRows(rows, { max: 18.17, cols: '300px 1fr 110px', head: ['Kolom', 'Skewness', ''] })}</div>
+      <div class="glass side"><div class="decision">${hl('{{Satu puncak}}, ekor kanan panjang')}</div><p>Sembilan kolom bersekewness positif dengan satu puncak di interval pertama.</p><p>${hl('{{nutrition_score}} simetris secara angka (0,29), tetapi memiliki {{dua puncak}}: sekitar 0 sampai 4 dan 11 sampai 14.')}</p></div>
+    </div>`);
+}
+
+/* ---------- fixed slides ---------- */
+function cover() {
+  return wrap(1, 'cover', `
+    <div class="course">IF2120 Probabilitas dan Statistika · TA 2026/2027</div>
+    <div class="logo"><img src="aset/logo_itb.png" alt="Logo Institut Teknologi Bandung"></div>
+    <h1>Tugas Besar</h1>
+    <p class="sub">${hl('Dari Data Mentah ke Keputusan: {{Statistik Deskriptif}} dan {{Pengujian Hipotesis}} pada Dataset Pangan Food')}</p>
+    <div class="who glass"><img src="aset/foto_bulat.png" alt="Foto Narendra Dharma Wistara M."><div><div class="nm">Narendra Dharma Wistara M.</div><div class="nim">13524044</div></div></div>
+    <div class="grp">Kelompok AAA</div>`);
+}
+
+function summary(n) {
+  const rows = [['5.1', 'Rata-rata gula sama dengan 12,5 g', 'Tidak ditolak', '0,8157'], ['5.2', 'Rata-rata garam kurang dari 1 g', 'Ditolak', '2,83 × 10<sup>−51</sup>'],
+    ['5.3', 'Proporsi produk bersawit kurang dari 10%', 'Ditolak', '3,53 × 10<sup>−9</sup>'], ['5.4', 'Simpangan baku lemak camilan manis lebih dari 12 g', 'Ditolak', '0,0135'],
+    ['6.1', 'Selisih skor gizi sawit dan non-sawit lebih dari 8', 'Ditolak', '2,73 × 10<sup>−4</sup>'], ['6.2', 'Skor gizi ikan, daging, telur sama dengan susu', 'Tidak ditolak', '0,8007'],
+    ['6.3', 'Aditif Composite foods lebih sering dari Cereals', 'Ditolak', '2,35 × 10<sup>−28</sup>'], ['6.4', 'Variansi lemak camilan manis sama dengan camilan asin', 'Ditolak', '0,0123']];
+  const h = rows.map((r) => `<div class="row"><div class="id">${r[0]}</div><div class="claim">${r[1]}</div><div class="dec ${r[2] === 'Ditolak' ? '' : 'no'}">${r[2]}</div><div class="p">p = ${r[3]}</div></div>`).join('');
+  return wrap(n, '', `<h2>${hl('{{Garam aman}}, {{sawit jarang}}, dan camilan manis {{tidak seragam}}')}</h2><div class="glass ledger">${h}</div>`);
+}
+
+function quality(n) {
+  return wrap(n, '', `<h2>${hl('Data {{lengkap}}, outlier {{dipertahankan}}, asumsi uji dinyatakan terbuka')}</h2>
+    <div class="tri">
+      <div class="glass"><h3>Kualitas data</h3><p>${hl('{{4.758}} produk dan {{15}} kolom, tanpa nilai kosong. Tidak ada nilai mustahil: lemak jenuh tidak melebihi lemak, gula tidak melebihi karbohidrat.')}</p></div>
+      <div class="glass"><h3>Penanganan outlier</h3><p>${hl('Aturan {{Tukey}}: nilai di luar $Q_1-1{,}5\\,\\mathrm{IQR}$ dan $Q_3+1{,}5\\,\\mathrm{IQR}$. Data {{tidak diubah}}, karena outlier adalah variasi alami produk.')}</p></div>
+      <div class="glass"><h3>Asumsi uji</h3><p>${hl('Uji-$t$ sahih lewat Teorema Limit Pusat ({{$n$ besar}}). Uji $\\chi^2$ dan $F$ memakai {{asumsi normal}} dari soal, padahal lemak miring ke kanan.')}</p></div>
+    </div>`);
+}
+
+function closing(n) {
+  return wrap(n, '', `<h2>${hl('Bomori {{aman}} dari garam dan sawit, tetapi {{waspada}} pada aditif')}</h2>
+    <div class="conc">
+      <div class="glass rows">
+        <div>${hl('{{Garam}}  rata-rata 0,70 g, di bawah 1 g.')}</div><div>${hl('{{Sawit}}  7,48% produk, di bawah 10%.')}</div>
+        <div>${hl('{{Aditif}}  siap saji 68,80%, sereal 39,10%.')}</div><div>${hl('{{Lemak}}  camilan manis lebih konsisten, tetapi simpangan baku masih di atas 12 g.')}</div>
+      </div>
+      <div class="glass lim"><h3>Keterbatasan</h3><p>Uji $\\chi^2$ dan $F$ bergantung pada asumsi normal, padahal lemak miring ke kanan.</p><p>${hl('Nilai-P kecil pada $n$ besar belum berarti efek besar: pada garam, $d$ hanya {{$-0{,}22$}}.')}</p></div>
+    </div>`);
+}
+
+/* ---------- content for questions ---------- */
+const GEN = [
+  { tag: 'Soal 1', topic: 'Statistik deskriptif', approach: ['Hitung {{14 statistik}} dengan fungsi buatan sendiri memakai perulangan.', 'Bandingkan dengan {{pandas}} dan {{scipy.stats}}: hasil sama.', 'Kolom kategorikal: frekuensi dan persentase.'],
+    formula: '$$\\bar{x}=\\tfrac1n\\textstyle\\sum x_i,\\quad s^2=\\tfrac{1}{n-1}\\textstyle\\sum (x_i-\\bar{x})^2$$$$g_1=\\dfrac{m_3}{m_2^{3/2}},\\quad g_2=\\dfrac{m_4}{m_2^2}-3$$',
+    code: 'def f_var(x):\n  m = f_mean(x)\n  s = 0\n  for v in x:\n    s += (v - m) ** 2\n  return s / (len(x) - 1)' },
+  { tag: 'Soal 2', topic: 'Outlier', approach: ['Aturan {{Tukey}}: pagar IQR.', 'Box plot untuk tiap kolom numerik.', 'Pemeriksaan kewajaran sebelum memutuskan penanganan.'],
+    formula: '$$\\mathrm{IQR}=Q_3-Q_1$$$$\\bigl[\\,Q_1-1{,}5\\,\\mathrm{IQR},\\ Q_3+1{,}5\\,\\mathrm{IQR}\\,\\bigr]$$',
+    code: 'iqr = q3 - q1\nlower_bound = q1 - 1.5 * iqr\nupper_bound = q3 + 1.5 * iqr\n\nif v < lower_bound or v > upper_bound:\n  outlier += 1' },
+  { tag: 'Soal 3', topic: 'Histogram dan bar chart', approach: ['Jumlah interval dengan {{aturan Sturges}}.', 'Lebar interval sama untuk semua batang.', 'Bar chart memakai frekuensi tiap kategori.'],
+    formula: '$$k=\\lceil 1+\\log_2 n\\rceil=14$$$$w=\\dfrac{x_{\\max}-x_{\\min}}{k}$$',
+    code: 'n = len(data)\nk = math.ceil(1 + math.log2(n))   # Sturges\'s rule\nw = (data[col].max() - data[col].min()) / k' },
+  { tag: 'Soal 4', topic: 'Bentuk distribusi', approach: ['Nilai {{bentuk}} dari histogram: simetri, jumlah puncak.', 'Kuatkan dengan {{skewness}} dan {{excess kurtosis}}.', 'Bandingkan dengan aturan empiris normal: 68% data dalam satu simpangan baku.'],
+    formula: '$$g_1>0\\ \\Rightarrow\\ \\text{miring kanan}$$$$P(\\bar{x}-s\\le X\\le \\bar{x}+s)\\approx 68\\%$$',
+    code: 'def f_kurt(x):\n  return f_moment(x, 4) / f_moment(x, 2) ** 2 - 3\n\nskew = f_skew(data[c].tolist())' },
+];
+
+const TESTS = [
+  { tag: 'Soal 5.1', topic: 'Uji rata-rata satu sampel', approach: ['Uji-{{$t$}} dua arah: $\\sigma$ tidak diketahui.', '$n$ besar, sehingga sahih lewat {{Teorema Limit Pusat}}.', 'Nilai-P dari ekor dua sisi distribusi $t$.'],
+    formula: '$$t=\\dfrac{\\bar{x}-\\mu_0}{s/\\sqrt{n}},\\quad v=n-1$$',
+    code: 'result = one_sample_t_test(sugars, 12.5, "two-sided")\n\nt_stat = (f_mean(x) - mu0) / (f_std(x) / math.sqrt(n))\np_value = 2 * stats.t.sf(abs(t_stat), df)',
+    title: 'Gula rata-rata {{12,44 g}}: angka buku saku {{masih dapat dipercaya}}',
+    steps: ['$H_0:\\ \\mu=12{,}5$ g per 100 g', '$H_1:\\ \\mu\\neq 12{,}5$ g (dua arah)', '$\\alpha=0{,}05$', '$t=\\dfrac{\\bar{x}-\\mu_0}{s/\\sqrt{n}}$, $v=4757$. Tolak $H_0$ jika $|t|>1{,}9605$', '$\\bar{x}=12{,}4412,\\ s=17{,}3934\\ \\Rightarrow\\ t=-0{,}2331$', '$|t|<1{,}9605$: <span class="k2">$H_0$ tidak ditolak</span>'],
+    verdict: 'H₀ tidak ditolak', concl: 'Tidak ada bukti bahwa rata-rata gula berbeda dari 12,5 g.', p: '0,8157', effect: '$d=-0{,}003$ (nyaris nol)', ci: '11,95 sampai 12,94 g',
+    plot: { min: 11.5, max: 13.5, ticks: [{ v: 12, l: '12' }, { v: 12.5, l: '12,5' }, { v: 13, l: '13' }], h0: 12.5, h0l: 'H₀ = 12,5', est: 12.4412, lo: 11.9469, hi: 12.9356, lol: '11,95', hil: '12,94', alt: 'Selang kepercayaan rata-rata gula memuat 12,5' },
+    cap: 'Nilai $H_0$ berada {{di dalam}} selang.' },
+  { tag: 'Soal 5.2', topic: 'Uji rata-rata satu sampel', approach: ['Uji-{{$t$}} satu arah, ekor kiri.', '$H_1$ bertanda $<$, nilai-P = peluang ekor kiri.', 'Efek ukuran {{Cohen\'s $d$}} menilai besarnya selisih.'],
+    formula: '$$t=\\dfrac{\\bar{x}-\\mu_0}{s/\\sqrt{n}},\\quad p=P(T\\le t)$$',
+    code: 'salt = data["salt"].tolist()\nresult = one_sample_t_test(salt, 1, "less")\n\np_value = stats.t.cdf(t_stat, df)\ncritical = stats.t.ppf(ALPHA, df)',
+    title: 'Garam rata-rata {{0,70 g}}: target Prancis {{terpenuhi}}',
+    steps: ['$H_0:\\ \\mu=1$ g per 100 g', '$H_1:\\ \\mu<1$ g (ekor kiri)', '$\\alpha=0{,}05$', '$v=4757$. Tolak $H_0$ jika $t<-1{,}6452$', '$\\bar{x}=0{,}7013,\\ s=1{,}3555\\ \\Rightarrow\\ t=-15{,}1979$', '$t<-1{,}6452$: <span class="k2">$H_0$ ditolak</span>'],
+    verdict: 'H₀ ditolak', concl: 'Rata-rata garam kurang dari 1 g. Target pemerintah Prancis terpenuhi.', p: '$2{,}83\\times10^{-51}$', effect: '$d=-0{,}22$ (kecil)', ci: '0,66 sampai 0,74 g',
+    plot: { min: 0.6, max: 1.1, ticks: [{ v: 0.6, l: '0,6' }, { v: 0.8, l: '0,8' }, { v: 1.0, l: '1,0' }], h0: 1, h0l: 'H₀ = 1', est: 0.7013, lo: 0.6628, hi: 0.7399, lol: '0,66', hil: '0,74', alt: 'Selang rata-rata garam jauh di bawah 1' },
+    cap: '$H_0$ {{jauh di luar}} selang. Efek kecil, data sangat banyak.' },
+  { tag: 'Soal 5.3', topic: 'Uji proporsi satu sampel', approach: ['Uji-{{$z$}} proporsi, ekor kiri.', 'Syarat: $np_0$ dan $nq_0$ besar.', 'Pembanding: uji binomial eksak dari {{scipy}}.'],
+    formula: '$$z=\\dfrac{\\hat{p}-p_0}{\\sqrt{p_0q_0/n}}$$',
+    code: 'successes = int((data["palm_oil"] == "Yes").sum())\nresult = one_sample_proportion_test(successes, n, 0.10, "less")\n\nz_stat = (p_hat - p0) / math.sqrt(p0 * (1 - p0) / n)',
+    title: 'Hanya {{7,48%}} produk bersawit: dugaan Bomori {{benar}}',
+    steps: ['$H_0:\\ p=0{,}10$', '$H_1:\\ p<0{,}10$ (ekor kiri)', '$\\alpha=0{,}05$', '$np_0=475{,}8$. Tolak $H_0$ jika $z<-1{,}6449$', '$x=356$ dari $n=4758$: $\\hat{p}=0{,}0748,\\ z=-5{,}7893$', '$z<-1{,}6449$: <span class="k2">$H_0$ ditolak</span>'],
+    verdict: 'H₀ ditolak', concl: 'Proporsi produk bersawit kurang dari 10%.', p: '$3{,}53\\times10^{-9}$', effect: '$h=-0{,}09$ (sangat kecil)', ci: '6,73% sampai 8,23%',
+    plot: { min: 6, max: 11, ticks: [{ v: 6, l: '6%' }, { v: 8, l: '8%' }, { v: 10, l: '10%' }], h0: 10, h0l: 'H₀ = 10%', est: 7.48, lo: 6.73, hi: 8.23, lol: '6,73%', hil: '8,23%', alt: 'Selang proporsi sawit di bawah 10 persen' },
+    cap: '$H_0$ {{di luar}} selang, di sisi lebih tinggi.' },
+  { tag: 'Soal 5.4', topic: 'Uji variansi satu sampel', approach: ['Uji-{{$\\chi^2$}} variansi, ekor kanan.', '$H_1$ dalam simpangan baku: ubah ke variansi, $12^2=144$.', 'Asumsi normal berasal dari soal.'],
+    formula: '$$\\chi^2=\\dfrac{(n-1)s^2}{\\sigma_0^2},\\quad v=n-1$$',
+    code: 'sugary_fat = data[data["food_group"] == "Sugary snacks"]["fat"].tolist()\nresult = chi_square_variance_test(sugary_fat, 12 ** 2, "greater")\n\nchi_stat = df * f_var(x) / sigma0_squared',
+    title: 'Simpangan baku lemak camilan manis {{12,66 g}}: {{melebihi}} label 12 g',
+    steps: ['$H_0:\\ \\sigma^2=144$ ($\\sigma=12$ g)', '$H_1:\\ \\sigma^2>144$ (ekor kanan)', '$\\alpha=0{,}05$', '$v=815$. Tolak $H_0$ jika $\\chi^2>882{,}5255$', '$n=816,\\ s^2=160{,}2382\\ \\Rightarrow\\ \\chi^2=906{,}9036$', '$\\chi^2>882{,}5255$: <span class="k2">$H_0$ ditolak</span>'],
+    verdict: 'H₀ ditolak', concl: 'Simpangan baku lemak Sugary snacks lebih dari 12 g. Label tidak sepenuhnya benar.', p: '0,0135', effect: '$s^2/\\sigma_0^2=1{,}11$', ci: '$\\sigma$: 12,07 sampai 13,30 g',
+    plot: { min: 11.5, max: 13.5, ticks: [{ v: 12, l: '12' }, { v: 12.5, l: '12,5' }, { v: 13, l: '13' }], h0: 12, h0l: 'H₀: σ = 12', est: 12.6585, lo: 12.0727, hi: 13.3045, lol: '12,07', hil: '13,30', alt: 'Selang simpangan baku lemak camilan manis' },
+    cap: '$H_0$ nyaris menyentuh batas bawah. Lemak {{miring ke kanan}}, jadi asumsi normal perlu dicatat.' },
+  { tag: 'Soal 6.1', topic: 'Uji selisih dua rata-rata (Welch)', approach: ['Uji-{{$t$ Welch}}: variansi tidak diasumsikan sama.', 'Selisih diuji terhadap $d_0=8$, bukan 0.', 'Derajat kebebasan {{Welch–Satterthwaite}}.'],
+    formula: "$$t'=\\dfrac{(\\bar{x}_1-\\bar{x}_2)-d_0}{\\sqrt{s_1^2/n_1+s_2^2/n_2}}$$",
+    code: 'palm_yes = data[data["palm_oil"] == "Yes"]["nutrition_score"].tolist()\nresult = welch_t_test(palm_yes, palm_no, 8, "greater")\n\nt_stat = (f_mean(x) - f_mean(y) - d0) / math.sqrt(term1 + term2)',
+    title: 'Produk bersawit {{9,37 poin}} lebih tidak sehat, {{melampaui 8 poin}}',
+    steps: ['$H_0:\\ \\mu_1-\\mu_2=8$', '$H_1:\\ \\mu_1-\\mu_2>8$ (ekor kanan)', '$\\alpha=0{,}05$', "Welch. Tolak $H_0$ jika $t'>1{,}6483$", "$\\bar{x}_1=15{,}1320,\\ \\bar{x}_2=5{,}7631\\ \\Rightarrow\\ t'=3{,}4822,\\ v=444{,}54$", "$t'>1{,}6483$: <span class=\"k2\">$H_0$ ditolak</span>"],
+    verdict: 'H₀ ditolak', concl: 'Selisih skor gizi lebih dari 8 poin: produk bersawit lebih tidak sehat.', p: '$2{,}73\\times10^{-4}$', effect: '$d=1{,}20$ (besar)', ci: 'selisih: 8,60 sampai 10,14',
+    plot: { min: 7, max: 11, ticks: [{ v: 7, l: '7' }, { v: 8, l: '8' }, { v: 9, l: '9' }, { v: 10, l: '10' }, { v: 11, l: '11' }], h0: 8, h0l: 'H₀: selisih = 8', est: 9.369, lo: 8.5963, hi: 10.1416, lol: '8,60', hil: '10,14', alt: 'Selang selisih skor gizi di atas 8' },
+    cap: 'Seluruh selang {{di atas}} nilai 8.' },
+  { tag: 'Soal 6.2', topic: 'Uji selisih dua rata-rata (Welch)', approach: ['Uji-{{$t$ Welch}} dua arah.', 'Dua kelompok: Fish meat eggs dan Milk and dairy products.', 'Selisih yang diuji: $d_0=0$.'],
+    formula: "$$t'=\\dfrac{\\bar{x}_1-\\bar{x}_2}{\\sqrt{s_1^2/n_1+s_2^2/n_2}}$$",
+    code: 'fish = data[data["food_group"] == "Fish meat eggs"]["nutrition_score"].tolist()\nresult = welch_t_test(fish, dairy, 0, "two-sided")\n\np_value = 2 * stats.t.sf(abs(t_stat), df)',
+    title: 'Lorong daging dan lorong susu {{setara}} dari sisi skor gizi',
+    steps: ['$H_0:\\ \\mu_1-\\mu_2=0$', '$H_1:\\ \\mu_1-\\mu_2\\neq0$ (dua arah)', '$\\alpha=0{,}05$', "Welch. Tolak $H_0$ jika $|t'|>1{,}9637$", "$\\bar{x}_1=7{,}2145,\\ \\bar{x}_2=7{,}0823\\ \\Rightarrow\\ t'=0{,}2526,\\ v=636{,}76$", "$|t'|<1{,}9637$: <span class=\"k2\">$H_0$ tidak ditolak</span>"],
+    verdict: 'H₀ tidak ditolak', concl: 'Tidak ada bukti beda: lorong daging dan lorong susu setara.', p: '0,8007', effect: '$d=0{,}02$ (nyaris nol)', ci: 'selisih: −0,90 sampai 1,16',
+    plot: { min: -1.5, max: 1.5, ticks: [{ v: -1, l: '−1' }, { v: 0, l: '0' }, { v: 1, l: '1' }], h0: 0, h0l: 'H₀: selisih = 0', est: 0.1322, lo: -0.896, hi: 1.1605, lol: '−0,90', hil: '1,16', alt: 'Selang selisih skor gizi memuat nol' },
+    cap: 'Nol berada {{di dalam}} selang.' },
+  { tag: 'Soal 6.3', topic: 'Uji dua proporsi', approach: ['Uji-{{$z$}} dua proporsi, ekor kanan.', 'Sukses: $\\mathtt{additives\\_count}>0$.', 'Proporsi gabungan $\\hat{p}$ untuk galat baku.'],
+    formula: '$$z=\\dfrac{\\hat{p}_1-\\hat{p}_2}{\\sqrt{\\hat{p}\\hat{q}\\,(1/n_1+1/n_2)}}$$',
+    code: 'successes1 = int((composite > 0).sum())\nsuccesses2 = int((cereals > 0).sum())\nresult = two_proportion_test(successes1, n1, successes2, n2, "greater")',
+    title: 'Makanan siap saji lebih sering beraditif: {{68,80%}} berbanding {{39,10%}}',
+    steps: ['$H_0:\\ p_1=p_2$', '$H_1:\\ p_1>p_2$ (ekor kanan)', '$\\alpha=0{,}05$', '$z>1{,}6449$ untuk menolak $H_0$', '$\\hat{p}_1=\\tfrac{419}{609},\\ \\hat{p}_2=\\tfrac{303}{775},\\ \\hat{p}=0{,}5217\\ \\Rightarrow\\ z=10{,}9813$', '$z>1{,}6449$: <span class="k2">$H_0$ ditolak</span>'],
+    verdict: 'H₀ ditolak', concl: 'Proporsi produk beraditif pada Composite foods lebih besar daripada Cereals and potatoes.', p: '$2{,}35\\times10^{-28}$', effect: '$h=0{,}61$ (sedang)', ci: 'selisih: 24,67 sampai 34,74 poin persen',
+    plot: { min: 0, max: 40, ticks: [{ v: 0, l: '0' }, { v: 10, l: '10' }, { v: 20, l: '20' }, { v: 30, l: '30' }, { v: 40, l: '40' }], h0: 0, h0l: 'H₀: selisih = 0', est: 29.7, lo: 24.67, hi: 34.74, lol: '24,67', hil: '34,74', alt: 'Selang selisih proporsi jauh di atas nol' },
+    cap: 'Selisih dalam poin persen. Seluruh selang {{jauh di atas}} nol.' },
+  { tag: 'Soal 6.4', topic: 'Uji dua variansi', approach: ['Uji-{{$F$}} dua variansi, dua arah.', 'Asumsi normal kedua kelompok dari soal.', 'Nilai-P: $2\\min(\\mathrm{cdf},\\mathrm{sf})$.'],
+    formula: '$$f=\\dfrac{s_1^2}{s_2^2},\\quad v_1=n_1-1,\\ v_2=n_2-1$$',
+    code: 'sugary = data[data["food_group"] == "Sugary snacks"]["fat"].tolist()\nresult = f_variance_test(sugary, salty, "two-sided")\n\np_value = 2 * min(stats.f.cdf(f_stat, df1, df2), stats.f.sf(f_stat, df1, df2))',
+    title: 'Lemak camilan manis {{lebih konsisten}} daripada camilan asin',
+    steps: ['$H_0:\\ \\sigma_1^2=\\sigma_2^2$', '$H_1:\\ \\sigma_1^2\\neq\\sigma_2^2$ (dua arah)', '$\\alpha=0{,}05$', '$v_1=815,\\ v_2=216$. Tolak $H_0$ jika $f<0{,}8139$ atau $f>1{,}2451$', '$s_1^2=160{,}2382,\\ s_2^2=208{,}2974\\ \\Rightarrow\\ f=0{,}7693$', '$f<0{,}8139$: <span class="k2">$H_0$ ditolak</span>'],
+    verdict: 'H₀ ditolak', concl: 'Variansi lemak berbeda. Sugary snacks lebih kecil, jadi lebih konsisten.', p: '0,0123', effect: 'rasio variansi $=0{,}77$', ci: 'rasio: 0,62 sampai 0,95',
+    plot: { min: 0.5, max: 1.1, ticks: [{ v: 0.6, l: '0,6' }, { v: 0.8, l: '0,8' }, { v: 1.0, l: '1,0' }], h0: 1, h0l: 'H₀: rasio = 1', est: 0.7693, lo: 0.6178, hi: 0.9452, lol: '0,62', hil: '0,95', alt: 'Selang rasio variansi di bawah 1' },
+    cap: 'Nilai 1 {{di luar}} selang. Rasio di bawah 1: variansi camilan manis lebih kecil.' },
+];
+
+function mount() {
+  const s = [cover(), summary(2), quality(3)];
+  const B = [slideB1, slideB2, slideB3, slideB4];
+  GEN.forEach((g, i) => { s.push(slideA(4 + i * 2, g.tag, g.topic, D.general[i], g.approach, g.formula, g.code)); s.push(B[i](5 + i * 2)); });
+  TESTS.forEach((t, i) => {
+    const q = i < 4 ? D.five[i] : D.six[i - 4];
+    s.push(slideA(12 + i * 2, t.tag, t.topic, q, t.approach, t.formula, t.code));
+    s.push(slideBTest(13 + i * 2, t));
+  });
+  s.push(closing(28));
+  document.getElementById('deck').innerHTML = s.map((x) => `<div class="frame">${x}</div>`).join('');
+}
+const ONE = new URLSearchParams(location.search).get('s');
+function fit() {
+  if (ONE) { document.documentElement.style.setProperty('--s', 1); return; } document.documentElement.style.setProperty('--s', Math.max(0.2, Math.min(1, (document.documentElement.clientWidth - 64) / 1920))); }
+window.HIST = {"fat": {"lo": 0.0, "hi": 100.0, "cnt": [2778, 607, 447, 348, 228, 106, 42, 49, 25, 18, 9, 35, 30, 36]}, "salt": {"lo": 0.0, "hi": 57.0, "cnt": [4688, 58, 5, 4, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1]}, "nutrition_score": {"lo": -13.0, "hi": 35.0, "cnt": [31, 113, 666, 647, 858, 314, 434, 727, 374, 336, 173, 81, 2, 2]}};
+mount(); fit();
+if (ONE) {
+  document.body.style.padding = '0';
+  document.querySelectorAll('.frame').forEach((f, i) => { if (i + 1 !== Number(ONE)) f.remove(); else f.style.borderRadius = '0'; });
+}
+function renderMath() {
+  if (window.renderMathInElement) {
+    renderMathInElement(document.body, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false });
+  } else { setTimeout(renderMath, 100); }
+}
+window.addEventListener('load', renderMath);
+window.addEventListener('resize', fit);
+document.addEventListener('keydown', (e) => {
+  const frames = [...document.querySelectorAll('.frame')];
+  const mid = window.scrollY + window.innerHeight / 2;
+  let cur = frames.findIndex((f) => f.offsetTop + f.offsetHeight > mid); if (cur < 0) cur = 0;
+  if (['ArrowRight', 'ArrowDown', 'PageDown'].includes(e.key)) { e.preventDefault(); frames[Math.min(cur + 1, frames.length - 1)].scrollIntoView({ block: 'center' }); }
+  if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); frames[Math.max(cur - 1, 0)].scrollIntoView({ block: 'center' }); }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+filters:
+  and:
+    - file.inFolder("200-Areas/220-IF24-ITB/225-Semester-5")
+    - file.ext == "md"
+    - file.hasTag("course-index")
+formulas:
+  icon: link("300-Resource/399-Attachment/folder-semester.png")
+views:
+  - type: cards
+    name: Semester 5
+    order:
+      - file.name
+    cardSize: 150
+    image: formula.icon
+  - type: cards
+    name: View
+    image: formula.icon

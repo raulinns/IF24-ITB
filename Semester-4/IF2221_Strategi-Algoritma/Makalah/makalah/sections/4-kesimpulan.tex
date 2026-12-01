@@ -1,0 +1,24 @@
+\section{Kesimpulan}
+
+Makalah ini telah memaparkan pembuktian formal NP-\textit{Completeness} dari
+\textit{Pac-Man Routing} melalui reduksi polinomial dari \textit{Traveling
+Salesperson Problem} (TSP). Berikut adalah ringkasan temuan utama.
+
+\begin{IEEEitemize}
+    \item Perancangan fungsi reduksi matematis $f$ berhasil mentransformasikan matriks ketetanggaan berbobot TSP menjadi matriks labirin Pac-Man berukuran $(2n-1) \times (2n-1)$. Setiap simpul TSP dipetakan sebagai \textit{pellet} pada sel diagonal matriks labirin, dan setiap bobot tepi $w_{ij}$ dipetakan sebagai bobot lorong pada sel perantara $M[2i][2j]$, dengan batas bobot $k$ dipertahankan sama di kedua instans.
+    \item Kebenaran (\textit{correctness}) fungsi reduksi dibuktikan secara dua arah, yaitu instans TSP dengan jawaban ``Ya'' mengimplikasikan instans Pac-Man Routing dengan jawaban ``Ya'', dan sebaliknya, sehingga membuktikan keabsahan reduksi secara logis.
+    \item Keanggotaan Pac-Man Routing dalam kelas NP dibuktikan secara formal dengan mengonstruksi sebuah verifikator deterministik berkompleksitas waktu polinomial $O(n)$ untuk memvalidasi urutan kunjungan \textit{pellet}.
+    \item Kompleksitas waktu fungsi reduksi $f$ terbukti secara teoritis adalah $O(n^2)$ karena didominasi oleh inisialisasi dan pengisian sel-sel matriks labirin. Analisis ini divalidasi secara empiris menggunakan program C++ untuk ukuran masukan $N = 10$ hingga $1.000$, dengan nilai rasio $T(N)/N^2$ yang konstan dan mengonfirmasi pertumbuhan kuadratik.
+\end{IEEEitemize}
+
+Dari keempat poin di atas, karena TSP adalah NP-\textit{Complete} \cite{karp1972},
+TSP $\leq_p$ Pac-Man Routing (melalui $f$ polinomial), dan Pac-Man Routing $\in$ NP,
+dapat disimpulkan:
+$$\textit{Pac-Man Routing} \in \text{NP-Complete}.$$
+
+Penelitian ini membuka beberapa arah lanjutan. Dari sisi teori, konstruksi reduksi
+serupa dapat dikembangkan untuk varian TSP lain (asimetris, metrik) atau masalah
+rute pada permainan video lain. Dari sisi praktis, pemahaman NP-\textit{Complete}ness
+Pac-Man Routing memotivasi pengembangan heuristik dan algoritma aproksimasi untuk
+permainan berbasis rute, di mana solusi optimal tidak dapat dijamin dalam waktu
+polinomial (dengan asumsi P $\neq$ NP).

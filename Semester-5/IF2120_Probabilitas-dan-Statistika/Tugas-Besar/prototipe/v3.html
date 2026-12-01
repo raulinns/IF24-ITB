@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipe Slide Tugas Besar IF2120 (v3, consulting deck)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,600;0,700;0,800;1,400;1,600;1,700;1,800&family=Playfair+Display:ital,wght@0,700;1,700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="data.js"></script>
+<script src="content.js"></script>
+<style>
+  :root {
+    --navy: #14284B; --blue: #2F5D94; --sky: #9DC9EC; --pale: #CFE3F5; --wash: #F2F7FC;
+    --yellow: #F2B84B; --amber: #C18A44; --ink: #14284B; --muted: #4A5F80; --line: #CFE3F5;
+    --hk: "Hanken Grotesk", system-ui, sans-serif; --pf: "Playfair Display", serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: #dfe7f1; scrollbar-color: var(--blue) #dfe7f1; }
+  body { font-family: var(--hk); color: var(--ink); padding: 32px 0 64px; }
+  ::selection { background: var(--yellow); color: var(--navy); }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+  .deck { display: flex; flex-direction: column; align-items: center; gap: 28px; }
+  .frame { width: calc(1920px * var(--s, 0.5)); height: calc(1080px * var(--s, 0.5)); position: relative; flex: none; box-shadow: 0 10px 30px rgba(20,40,75,.18); }
+  .slide { width: 1920px; height: 1080px; position: absolute; left: 0; top: 0; transform: scale(var(--s, 0.5)); transform-origin: top left; background: #fff; overflow: hidden; font-variant-numeric: tabular-nums; }
+
+  /* keyword highlight: marker on white, yellow text on dark */
+  b.k { font-weight: 800; background: linear-gradient(transparent 58%, rgba(242,184,75,0.75) 58%); padding: 0 2px; }
+  .on-dark b.k, .bh b.k { background: none; color: var(--yellow); }
+  sup { font-size: .6em; line-height: 0; }
+  .katex { font-size: 1.06em; color: var(--ink); }
+  .katex-display { margin: 0.35em 0; }
+
+  /* header */
+  .hd { position: absolute; left: 0; right: 0; top: 0; height: 168px; }
+  .hd .blk { position: absolute; left: 0; top: 34px; width: 30px; height: 112px; background: var(--navy); border-radius: 0 6px 6px 0; }
+  .hd .blk::after { content: ""; position: absolute; left: 0; bottom: 0; width: 30px; height: 28px; background: var(--yellow); border-radius: 0 0 6px 0; }
+  .hd .lbl { position: absolute; left: 64px; top: 26px; font-family: var(--pf); font-style: italic; font-weight: 700; font-size: 26px; color: var(--blue); }
+  .hd .ttl { position: absolute; left: 64px; top: 66px; width: 1480px; font-weight: 800; font-style: italic; font-size: 42px; line-height: 1.14; letter-spacing: -0.015em; color: var(--navy); text-wrap: balance; }
+  .hd .logo { position: absolute; right: 190px; top: 38px; height: 84px; width: 84px; object-fit: contain; }
+  .hd .pgn { position: absolute; right: 64px; top: 56px; font-size: 26px; font-weight: 700; color: var(--blue); }
+  .hd::after { content: ""; position: absolute; left: 64px; right: 64px; bottom: 6px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--navy), var(--blue) 70%, var(--yellow)); }
+
+  /* footer tabs */
+  .ft { position: absolute; left: 64px; right: 64px; bottom: 26px; height: 76px; border-radius: 38px; background: linear-gradient(90deg, #14284B 0%, #2F5D94 70%, #4a7fb5 100%); display: flex; align-items: center; padding: 0 12px; gap: 6px; box-shadow: 0 8px 20px rgba(20,40,75,.25); }
+  .ft .tab { flex: 1 1 auto; height: 54px; padding: 0 20px; display: grid; place-items: center; border-radius: 27px; font-weight: 700; font-style: italic; font-size: 24px; color: rgba(255,255,255,.92); white-space: nowrap; }
+  .ft .tab.on { background: #fff; color: var(--navy); font-weight: 800; }
+
+  .body { position: absolute; left: 64px; right: 64px; top: 192px; bottom: 120px; }
+
+  /* boxes */
+  .bx { border: 2px solid var(--line); border-radius: 16px; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
+  .bx .bh { background: linear-gradient(90deg, #14284B, #2F5D94); color: #fff; font-weight: 800; font-style: italic; font-size: 27px; padding: 11px 24px; display: flex; align-items: center; gap: 12px; }
+  .bx .bh::before { content: ""; width: 12px; height: 12px; border-radius: 4px; background: var(--yellow); flex: none; }
+  .bx .bb { background: var(--wash); padding: 14px 26px; flex: 1; }
+  .bx .bb.w { background: #fff; }
+  .ybar { background: linear-gradient(90deg, #F2B84B, #F8D68C); border-radius: 14px; padding: 16px 26px; color: var(--navy); }
+  .ybar .v { font-weight: 800; font-style: italic; font-size: 48px; line-height: 1.05; letter-spacing: -0.02em; }
+  .ybar p { font-size: 24px; line-height: 1.28; margin-top: 4px; color: var(--navy); }
+  p, li { font-size: 28px; line-height: 1.4; color: var(--ink); }
+
+  /* cols */
+  .two { display: grid; grid-template-columns: 1fr 0.9fr; gap: 26px; height: 100%; }
+  .stack { display: flex; flex-direction: column; gap: 22px; min-height: 0; }
+  .stack .bx.grow { flex: 1; }
+  .q { font-size: calc(28px * var(--k, 1)); line-height: 1.36; }
+  ul.bl { list-style: none; } ul.bl li { position: relative; padding-left: 30px; margin-bottom: 9px; font-size: calc(28px * var(--k, 1)); line-height: 1.34; }
+  ul.bl li::before { content: ""; position: absolute; left: 0; top: 16px; width: 12px; height: 12px; border-radius: 3px; background: var(--blue); }
+  .math { font-size: calc(38px * var(--k, 1)); }
+  .code { background: #0f2040; border-radius: 12px; padding: 18px 26px; font-family: var(--mono); font-size: calc(23px * var(--k, 1)); line-height: 1.45; color: #e6f0fb; white-space: pre; overflow: hidden; }
+  .code .kw { color: #F2B84B; font-weight: 700; } .code .st { color: #9be7c4; } .code .nm { color: #ffb4a2; } .code .cm { color: #7b93b4; }
+
+  /* steps */
+  .steps { display: flex; flex-direction: column; gap: 14px; }
+  .srow { display: grid; grid-template-columns: 340px 1fr; gap: 14px; align-items: stretch; }
+  .chev { clip-path: polygon(0 0, calc(100% - 30px) 0, 100% 50%, calc(100% - 30px) 100%, 0 100%); background: linear-gradient(90deg, #14284B, #2F5D94); color: #fff; display: flex; align-items: center; gap: 14px; padding: 0 44px 0 22px; font-weight: 800; font-style: italic; font-size: 25px; line-height: 1.1; }
+  .chev i { font-style: italic; font-weight: 800; font-size: 34px; color: var(--yellow); }
+  .sbox { background: var(--wash); border: 2px solid var(--line); border-radius: 12px; padding: 0 24px; display: flex; align-items: center; font-size: 30px; line-height: 1.3; min-height: 98px; }
+  .sbox .k2 { font-weight: 800; background: linear-gradient(transparent 58%, rgba(242,184,75,0.75) 58%); }
+  .col-r { display: flex; flex-direction: column; gap: 16px; }
+  .stt { display: grid; grid-template-columns: auto 1fr; gap: 6px 22px; font-size: 26px; white-space: nowrap; color: var(--muted); align-items: baseline; }
+  .stt b { color: var(--navy); font-weight: 800; }
+  .plot svg { width: 100%; height: auto; display: block; }
+  .plot .cap { font-size: 25px; line-height: 1.3; margin-top: 2px; color: var(--ink); }
+
+  /* tables / bars */
+  table.t { width: 100%; border-collapse: collapse; font-size: 28px; }
+  table.t th { background: var(--navy); color: #fff; text-align: right; font-weight: 700; font-style: italic; font-size: 24px; padding: 11px 14px; }
+  table.t th:first-child, table.t td:first-child { text-align: left; }
+  table.t td { text-align: right; padding: 9px 14px; border-bottom: 1px solid var(--line); }
+  table.t tr:nth-child(even) td { background: var(--wash); }
+  table.t td.hi { font-weight: 800; background: rgba(242,184,75,0.55) !important; }
+  .bars { display: grid; row-gap: 17px; align-content: start; }
+  .bars .r { display: grid; align-items: center; column-gap: 20px; font-size: 27px; }
+  .bars .head { color: var(--muted); font-size: 23px; font-weight: 700; font-style: italic; }
+  .bars .track { height: 30px; background: #E7EFF8; border-radius: 6px; overflow: hidden; }
+  .bars .fill { height: 100%; background: var(--blue); border-radius: 6px; } .bars .fill.hi { background: var(--yellow); }
+  .bars .val { text-align: right; font-weight: 800; } .bars .num { text-align: right; color: var(--muted); }
+  .hists { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .hists svg { width: 100%; height: auto; display: block; }
+  .hists .cap { font-size: 27px; margin-top: 8px; line-height: 1.3; }
+  .cats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 22px; }
+  .cats .bb { font-size: 27px; }
+  .ledger { width: 100%; border-collapse: collapse; font-size: 29px; }
+  .ledger th { background: var(--navy); color: #fff; font-style: italic; font-weight: 700; font-size: 24px; padding: 12px 16px; text-align: left; }
+  .ledger td { padding: 0 16px; height: 84px; border-bottom: 1px solid var(--line); }
+  .ledger tr:nth-child(even) td { background: var(--wash); }
+  .ledger .id { font-weight: 800; font-style: italic; color: var(--blue); width: 90px; }
+  .pill { display: inline-block; padding: 5px 20px; border-radius: 999px; font-weight: 800; font-size: 25px; background: var(--yellow); color: var(--navy); }
+  .pill.no { background: #fff; border: 2px solid var(--pale); color: var(--muted); font-weight: 700; }
+  .tri { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; height: 100%; }
+  .tri .bb p { font-size: 30px; line-height: 1.45; }
+  .crow { display: grid; grid-template-columns: 280px 1fr; gap: 14px; margin-bottom: 20px; }
+  .crow .sbox { font-size: 34px; min-height: 150px; }
+</style>
+</head>
+<body>
+<main class="deck" id="deck"></main>
+<script>
+const D = window.DATA, TOTAL = 28;
+const hl = (s) => s.replace(/\{\{(.*?)\}\}/g, '<b class="k">$1</b>');
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const idn = (v, d) => v.toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d });
+const SECS = ['Statistik Deskriptif', 'Outlier', 'Histogram dan Bar Chart', 'Bentuk Distribusi', 'Hipotesis Satu Sampel', 'Hipotesis Dua Sampel'];
+const STEPN = ['Hipotesis nol', 'Hipotesis alternatif', 'Taraf signifikansi', 'Statistik uji dan daerah kritis', 'Perhitungan', 'Keputusan dan kesimpulan'];
+
+function codeHtml(src) {
+  const re = /(#.*$)|("[^"\n]*")|\b(def|return|for|in|if|else|import|from)\b|\b(\d+(?:\.\d+)?)\b/gm;
+  return esc(src).replace(re, (m, cm, st, kw, nm) => cm ? `<span class="cm">${cm}</span>` : st ? `<span class="st">${st}</span>` : kw ? `<span class="kw">${kw}</span>` : `<span class="nm">${nm}</span>`);
+}
+function meta(n) {
+  if (n === 2) return { lbl: 'Ringkasan jawaban', sec: -1 };
+  if (n === 3) return { lbl: 'Data dan asumsi', sec: -1 };
+  if (n >= 4 && n <= 11) { const i = Math.floor((n - 4) / 2); return { lbl: 'Soal ' + (i + 1) + (n % 2 === 0 ? ' · Soal, pendekatan, rumus, dan kode' : ' · Langkah penyelesaian dan jawaban'), sec: i }; }
+  if (n >= 12 && n <= 27) { const i = Math.floor((n - 12) / 2); return { lbl: TESTS[i].tag + (n % 2 === 0 ? ' · Soal, pendekatan, rumus, dan kode' : ' · Langkah penyelesaian dan jawaban'), sec: i < 4 ? 4 : 5 }; }
+  return { lbl: 'Penutup', sec: -1 };
+}
+function wrap(n, title, inner) {
+  const m = meta(n);
+  return `<section class="slide" aria-label="Slide ${n}">
+    <header class="hd"><div class="blk"></div><div class="lbl">${m.lbl}</div><div class="ttl">${hl(title)}</div><img class="logo" src="aset/logo_itb.png" alt="Logo ITB"><div class="pgn">${n} / ${TOTAL}</div></header>
+    <div class="body">${inner}</div>
+    <nav class="ft" aria-label="Bagian laporan">${SECS.map((t, i) => `<span class="tab ${m.sec === i ? 'on' : ''}">${t}</span>`).join('')}</nav></section>`;
+}
+const box = (head, body, cls, w) => `<div class="bx ${cls || ''}"><div class="bh">${head}</div><div class="bb ${w ? 'w' : ''}">${body}</div></div>`;
+
+/* ---- charts (white background) ---- */
+function ciPlot(o) {
+  const W = 600, H = 214, padL = 34, padR = 34, axisY = 166;
+  const x = (v) => padL + ((v - o.min) / (o.max - o.min)) * (W - padL - padR);
+  let ticks = '';
+  for (const t of o.ticks) ticks += `<line x1="${x(t.v)}" y1="${axisY}" x2="${x(t.v)}" y2="${axisY + 8}" stroke="#7d93b2" stroke-width="2"/><text x="${x(t.v)}" y="${axisY + 34}" text-anchor="middle" font-size="22" fill="#4A5F80">${t.l}</text>`;
+  const lab = (px, txt, a) => `<text x="${px}" y="92" text-anchor="${a}" font-size="26" font-weight="800" fill="#14284B" stroke="#fff" stroke-width="8" paint-order="stroke">${txt}</text>`;
+  const ha = x(o.h0) < 150 ? 'start' : (x(o.h0) > W - 150 ? 'end' : 'middle');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.alt}">
+    <line x1="${padL}" y1="${axisY}" x2="${W - padR}" y2="${axisY}" stroke="#9DB4D0" stroke-width="3"/>${ticks}
+    <line x1="${x(o.h0)}" y1="42" x2="${x(o.h0)}" y2="${axisY}" stroke="#C18A44" stroke-width="4" stroke-dasharray="10 8"/>
+    <text x="${x(o.h0)}" y="26" text-anchor="${ha}" font-size="26" font-weight="800" fill="#8A5D1F">${o.h0l}</text>
+    <rect x="${x(o.lo)}" y="108" width="${x(o.hi) - x(o.lo)}" height="30" rx="15" fill="#2F5D94"/>
+    <circle cx="${x(o.est)}" cy="123" r="19" fill="#F2B84B" stroke="#14284B" stroke-width="5"/>
+    ${lab(x(o.lo), o.lol, 'end')}${lab(x(o.hi), o.hil, 'start')}</svg>`;
+}
+function barRows(rows, cfg) {
+  let h = '<div class="bars">';
+  if (cfg.head) h += `<div class="r head" style="grid-template-columns:${cfg.cols}">` + cfg.head.map((t, i) => `<div class="${i === 0 ? '' : 'num'}">${t}</div>`).join('') + '</div>';
+  for (const r of rows) {
+    const w = Math.max(0.5, (r.v / cfg.max) * 100);
+    h += `<div class="r" style="grid-template-columns:${cfg.cols}"><div>${r.l}</div>${(r.extra || []).map((e) => `<div class="num">${e}</div>`).join('')}<div class="track"><div class="fill ${r.hi ? 'hi' : ''}" style="width:${w}%"></div></div><div class="val">${r.t}</div></div>`;
+  }
+  return h + '</div>';
+}
+function hist(counts, peaks) {
+  const W = 520, H = 372, base = 356, max = Math.max(...counts), gap = 5, bw = (W - gap * (counts.length - 1)) / counts.length;
+  let bars = '';
+  counts.forEach((c, i) => { const bh = Math.max(c === 0 ? 0 : 3, (c / max) * (base - 12)); bars += `<rect x="${i * (bw + gap)}" y="${base - bh}" width="${bw}" height="${bh}" fill="${peaks.includes(i) ? '#F2B84B' : '#2F5D94'}" rx="4"/>`; });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Histogram ${counts.length} interval"><line x1="0" y1="${base}" x2="${W}" y2="${base}" stroke="#9DB4D0" stroke-width="3"/>${bars}</svg>`;
+}
+
+/* ---- slides ---- */
+function summary(n) {
+  const rows = [['5.1', 'Rata-rata gula sama dengan 12,5 g', 'Tidak ditolak', '0,8157'], ['5.2', 'Rata-rata garam kurang dari 1 g', 'Ditolak', '2,83 × 10<sup>−51</sup>'],
+    ['5.3', 'Proporsi produk bersawit kurang dari 10%', 'Ditolak', '3,53 × 10<sup>−9</sup>'], ['5.4', 'Simpangan baku lemak camilan manis lebih dari 12 g', 'Ditolak', '0,0135'],
+    ['6.1', 'Selisih skor gizi sawit dan non-sawit lebih dari 8 poin', 'Ditolak', '2,73 × 10<sup>−4</sup>'], ['6.2', 'Skor gizi ikan, daging, telur sama dengan susu', 'Tidak ditolak', '0,8007'],
+    ['6.3', 'Aditif Composite foods lebih sering dari Cereals', 'Ditolak', '2,35 × 10<sup>−28</sup>'], ['6.4', 'Variansi lemak camilan manis sama dengan camilan asin', 'Ditolak', '0,0123']];
+  const tr = rows.map((r) => `<tr><td class="id">${r[0]}</td><td>${r[1]}</td><td><span class="pill ${r[2] === 'Ditolak' ? '' : 'no'}">${r[2]}</span></td><td style="text-align:right">p = ${r[3]}</td></tr>`).join('');
+  return wrap(n, '{{Garam aman}}, {{sawit jarang}}, dan camilan manis {{tidak seragam}}', `<table class="ledger"><thead><tr><th>Soal</th><th>Pertanyaan yang diuji</th><th>Keputusan pada α = 0,05</th><th style="text-align:right">Nilai-P</th></tr></thead><tbody>${tr}</tbody></table>`);
+}
+function quality(n) {
+  return wrap(n, 'Data {{lengkap}}, outlier {{dipertahankan}}, asumsi uji dinyatakan terbuka', `<div class="tri">
+    ${box('Kualitas data', '<p>{{4.758}} produk dan {{15}} kolom, tanpa nilai kosong. Tidak ada nilai mustahil: lemak jenuh tidak melebihi lemak dan gula tidak melebihi karbohidrat.</p>'.replace(/\{\{(.*?)\}\}/g, '<b class="k">$1</b>'))}
+    ${box('Penanganan outlier', hl('<p>Aturan {{Tukey}}: nilai di luar $Q_1-1{,}5\\,\\mathrm{IQR}$ dan $Q_3+1{,}5\\,\\mathrm{IQR}$. Data {{tidak diubah}}, karena outlier adalah variasi alami produk.</p>'))}
+    ${box('Asumsi uji', hl('<p>Uji-$t$ sahih lewat Teorema Limit Pusat ({{$n$ besar}}). Uji $\\chi^2$ dan $F$ memakai {{asumsi normal}} dari soal, padahal lemak miring ke kanan.</p>'))}
+  </div>`);
+}
+function slideA(n, i, g, q) {
+  const left = `<div class="stack">${box('Soal', `<p class="q">${esc(q)}</p>`)}${box('Pendekatan', `<ul class="bl">${g.approach.map((a) => `<li>${hl(a)}</li>`).join('')}</ul>`, 'grow')}</div>`;
+  const right = `<div class="stack">${box('Rumus', `<div class="math">${g.formula}</div>`, '', true)}${box('Kode', `<div class="code">${codeHtml(g.code)}</div>`, 'grow', true)}</div>`;
+  return wrap(n, g.topic, `<div class="two">${left}${right}</div>`);
+}
+function slideBTest(n, t) {
+  const rows = t.steps.map((s, i) => `<div class="srow"><div class="chev"><i>${i + 1}</i>${STEPN[i]}</div><div class="sbox"><div>${s}</div></div></div>`).join('');
+  const right = `<div class="col-r">
+    <div class="ybar"><div class="v">${t.verdict}</div><p>${hl(t.concl)}</p></div>
+    ${box('Ukuran hasil', `<div class="stt"><span>Nilai-P</span><b>${t.p}</b><span>Efek ukuran</span><b>${t.effect}</b><span>Selang 95%</span><b>${t.ci}</b></div>`)}
+    ${box('Selang kepercayaan terhadap H₀', `<div class="plot">${ciPlot(t.plot)}<p class="cap">${hl(t.cap)}</p></div>`, '', true)}</div>`;
+  return wrap(n, t.title, `<div style="display:grid;grid-template-columns:1fr 640px;gap:26px;height:100%"><div class="steps">${rows}</div>${right}</div>`);
+}
+function slideB1(n) {
+  let rows = '';
+  for (const r of D.desc) rows += `<tr><td>${r.col}</td><td>${idn(r.mean, 2)}</td><td>${idn(r.median, 2)}</td><td>${idn(r.std, 2)}</td><td>${idn(r.iqr, 2)}</td><td class="${Math.abs(r.skew) > 4 ? 'hi' : ''}">${idn(r.skew, 2)}</td><td class="${Math.abs(r.kurt) > 30 ? 'hi' : ''}">${idn(r.kurt, 2)}</td></tr>`;
+  return wrap(n, 'Rata-rata melampaui median pada {{10 dari 10}} kolom numerik', `<div style="display:grid;grid-template-columns:1fr 470px;gap:26px;height:100%">
+    <table class="t"><thead><tr><th>Kolom</th><th>Rata-rata</th><th>Median</th><th>Std</th><th>IQR</th><th>Skewness</th><th>Ex. kurtosis</th></tr></thead><tbody>${rows}</tbody></table>
+    ${box('Temuan', hl('<p>Garam paling {{ekstrem}}: skewness {{18,16}} dan excess kurtosis {{652,40}}. Sedikit produk sangat asin menarik ekor kanan.</p><p style="margin-top:16px">Modus, rentang, min, maks, dan kuartil lengkap ada di notebook. Fungsi sendiri sama dengan pustaka.</p>'))}</div>`);
+}
+function slideB2(n) {
+  const d = [['saturated_fat', 559, 11.75], ['sugars', 475, 9.98], ['fiber', 266, 5.59], ['fat', 257, 5.40], ['proteins', 224, 4.71], ['salt', 166, 3.49], ['additives_count', 166, 3.49], ['energy', 35, 0.74], ['nutrition_score', 1, 0.02], ['carbohydrates', 0, 0]];
+  const rows = d.map((r, i) => ({ l: r[0], extra: [String(r[1])], v: r[2], t: idn(r[2], 2) + '%', hi: i < 2 }));
+  return wrap(n, 'Outlier ada di sisi atas, tetapi {{bukan kesalahan data}}', `<div style="display:grid;grid-template-columns:1fr 520px;gap:26px;height:100%">
+    ${box('Outlier per kolom (aturan Tukey)', barRows(rows, { max: 11.75, cols: '270px 80px 1fr 120px', head: ['Kolom', 'Jumlah', 'Persentase', ''] }), '', true)}
+    <div class="col-r"><div class="ybar"><div class="v">Data tidak diubah</div><p>Semua outlier ada di sisi atas dan menumpuk rapat: tanda sebaran miring ke kanan.</p></div>
+    ${box('Alasan', '<p>Tidak ada nilai mustahil. Menghapus outlier membuang produk sah dan menggeser rata-rata.</p>', 'grow')}</div></div>`);
+}
+function slideB3(n) {
+  const H = window.HIST;
+  return wrap(n, 'Frekuensi tertinggi menumpuk di {{interval pertama}}', `
+    <div class="hists">
+      ${box('fat', hist(H.fat.cnt, [0]) + hl('<p class="cap">{{58,4%}} produk di [0; 7,14)</p>'), '', true)}
+      ${box('salt', hist(H.salt.cnt, [0]) + hl('<p class="cap">{{98,5%}} produk di [0; 4,07)</p>'), '', true)}
+      ${box('nutrition_score', hist(H.nutrition_score.cnt, [4, 7]) + hl('<p class="cap">Tertinggi di [0,71; 4,14): {{858}} produk</p>'), '', true)}
+    </div>
+    <div class="cats">
+      ${box('food_group', '<p>{{Sugary snacks}}, 816 produk (17,15%)</p>'.replace(/\{\{(.*?)\}\}/g, '<b class="k">$1</b>'))}
+      ${box('nutri_score', '<p>Kategori <b class="k">A</b>, 1.161 produk (24,40%)</p>')}
+      ${box('palm_oil', '<p>Kategori <b class="k">No</b>, 4.402 produk (92,52%)</p>')}
+    </div>`);
+}
+function slideB4(n) {
+  const sorted = [...D.desc].sort((a, b) => b.skew - a.skew);
+  const rows = sorted.map((r, i) => ({ l: r.col, v: r.skew, t: idn(r.skew, 2), hi: i < 3 }));
+  return wrap(n, 'Sembilan dari sepuluh kolom {{miring ke kanan}}, tidak ada yang {{normal}}', `<div style="display:grid;grid-template-columns:1fr 600px;gap:26px;height:100%">
+    ${box('Skewness tiap kolom numerik', barRows(rows, { max: 18.17, cols: '290px 1fr 110px', head: ['Kolom', 'Skewness', ''] }), '', true)}
+    <div class="col-r"><div class="ybar"><div class="v">Satu puncak, ekor kanan panjang</div><p>Sembilan kolom bersekewness positif dengan satu puncak di interval pertama.</p></div>
+    ${box('Pengecualian', hl('<p>{{nutrition_score}} simetris secara angka (0,29), tetapi memiliki {{dua puncak}}: sekitar 0 sampai 4 dan 11 sampai 14.</p>'), 'grow')}</div></div>`);
+}
+function closing(n) {
+  const r = [['Garam', 'rata-rata 0,70 g, di bawah 1 g.'], ['Sawit', '7,48% produk, di bawah 10%.'], ['Aditif', 'siap saji 68,80%, sereal 39,10%.'], ['Lemak', 'camilan manis lebih konsisten, tetapi simpangan baku masih di atas 12 g.']];
+  const rows = r.map((x, i) => `<div class="crow"><div class="chev"><i>${i + 1}</i>${x[0]}</div><div class="sbox"><div>${x[1]}</div></div></div>`).join('');
+  return wrap(n, 'Bomori {{aman}} dari garam dan sawit, tetapi {{waspada}} pada aditif', `<div style="display:grid;grid-template-columns:1fr 620px;gap:26px;height:100%"><div>${rows}</div>
+    ${box('Keterbatasan', hl('<p style="font-size:32px">Uji $\\chi^2$ dan $F$ bergantung pada asumsi normal, padahal lemak miring ke kanan.</p><p style="margin-top:22px;font-size:32px">Nilai-P kecil pada $n$ besar belum berarti efek besar: pada garam, $d$ hanya {{$-0{,}22$}}.</p>'))}</div>`);
+}
+
+function mount() {
+  const s = [summary(2), quality(3)];
+  const B = [slideB1, slideB2, slideB3, slideB4];
+  GEN.forEach((g, i) => { s.push(slideA(4 + i * 2, i, g, D.general[i])); s.push(B[i](5 + i * 2)); });
+  TESTS.forEach((t, i) => { const q = i < 4 ? D.five[i] : D.six[i - 4]; s.push(slideA(12 + i * 2, i, t, q)); s.push(slideBTest(13 + i * 2, t)); });
+  s.push(closing(28));
+  document.getElementById('deck').innerHTML = s.map((x) => `<div class="frame">${x}</div>`).join('');
+}
+const ONE = new URLSearchParams(location.search).get('s');
+function fit() { if (ONE) { document.documentElement.style.setProperty('--s', 1); return; } document.documentElement.style.setProperty('--s', Math.max(0.2, Math.min(1, (document.documentElement.clientWidth - 64) / 1920))); }
+mount(); fit();
+if (ONE) { document.body.style.padding = '0'; document.querySelectorAll('.frame').forEach((f, i) => { if (i + 2 !== Number(ONE)) f.remove(); else f.style.boxShadow = 'none'; }); }
+function fitA() {
+  document.querySelectorAll('.slide').forEach((sl) => {
+    const two = sl.querySelector('.two'); if (!two) return;
+    let k = 1.45;
+    const bad = () => [...two.querySelectorAll('.stack')].some((st) => st.scrollHeight > st.clientHeight + 1 || [...st.children].some((c) => c.scrollHeight > c.clientHeight + 1));
+    while (k > 1) { sl.style.setProperty('--k', k.toFixed(2)); if (!bad()) break; k -= 0.05; }
+    if (bad()) sl.style.setProperty('--k', '1');
+  });
+}
+function renderMath() { if (window.renderMathInElement) { renderMathInElement(document.body, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false }); (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { fitA(); document.documentElement.setAttribute('data-ready', '1'); }); } else setTimeout(renderMath, 100); }
+window.addEventListener('load', renderMath);
+window.addEventListener('resize', fit);
+</script>
+</body>
+</html>
